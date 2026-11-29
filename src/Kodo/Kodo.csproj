@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Kodo</RootNamespace>
+    <!-- Standalone core: no reference to any host. Wire DTOs live under Kodo.Contracts in this project. -->
+  </PropertyGroup>
+</Project>
