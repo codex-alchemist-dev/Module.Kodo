@@ -13,6 +13,11 @@ public sealed class BaselineDriftProbe
     private readonly BaselineOptions _options;
     private BaselineDriftMonitor _monitor;
 
+    /// <summary>Creates a probe with nothing learned yet.</summary>
+    /// <param name="id">The probe id.</param>
+    /// <param name="time">The clock used to time samples.</param>
+    /// <param name="options">The baseline and drift options. Defaults are used when null.</param>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is null, empty or white space.</exception>
     public BaselineDriftProbe(string id, TimeProvider time, BaselineOptions? options = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
@@ -24,12 +29,21 @@ public sealed class BaselineDriftProbe
         _monitor = new BaselineDriftMonitor(_options);
     }
 
+    /// <summary>The probe id.</summary>
     public string Id { get; }
 
+    /// <summary>The most recent assessment, or null before the first sample.</summary>
     public DriftAssessment? LastAssessment { get; private set; }
 
+    /// <summary>Observes a value at the current time.</summary>
+    /// <param name="value">The sample value.</param>
+    /// <returns>The probe result for the sample.</returns>
     public ProbeResult Observe(double value) => Observe(_time.GetUtcNow(), value);
 
+    /// <summary>Observes a value at the given time.</summary>
+    /// <param name="at">When the sample was taken.</param>
+    /// <param name="value">The sample value.</param>
+    /// <returns>The probe result for the sample.</returns>
     public ProbeResult Observe(DateTimeOffset at, double value)
     {
         DriftAssessment assessment = _monitor.Observe(at, value);
@@ -44,10 +58,14 @@ public sealed class BaselineDriftProbe
         LastAssessment = null;
     }
 
+    /// <summary>Saves the learned state.</summary>
+    /// <returns>The saved state.</returns>
     public PredictionMemory ToMemory() =>
         new(PredictionMemory.CurrentVersion, null, _monitor.ToBaselineMemory(), _monitor.ToDriftMemory());
 
     /// <summary>Restores saved state. Returns false, and keeps the current state, when the memory is not valid.</summary>
+    /// <param name="memory">The saved state.</param>
+    /// <returns>True when the state was restored.</returns>
     public bool TryRestore(PredictionMemory? memory)
     {
         if (memory is null

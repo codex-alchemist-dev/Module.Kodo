@@ -3,8 +3,11 @@ namespace Cdax.Kodo.Probes;
 /// <summary>The three breaker states from doc 46 section 7.4.</summary>
 public enum BreakerState
 {
+    /// <summary>Calls are admitted. Failures are counted.</summary>
     Closed,
+    /// <summary>Calls are refused until the cooldown passes.</summary>
     Open,
+    /// <summary>One trial call is admitted to test recovery.</summary>
     HalfOpen,
 }
 
@@ -12,6 +15,8 @@ public enum BreakerState
 /// The admission record a caller gets from <see cref="CircuitBreaker.TryEnter"/>. It carries the state
 /// generation it was admitted under, so a call that finishes after the state changed cannot move the breaker.
 /// </summary>
+/// <param name="Generation">The state generation the call was admitted under.</param>
+/// <param name="IsTrial">True when the call is the single half-open trial.</param>
 public readonly record struct BreakerTicket(int Generation, bool IsTrial);
 
 /// <summary>
@@ -28,8 +33,10 @@ public readonly record struct BreakerTicket(int Generation, bool IsTrial);
 /// </remarks>
 public sealed class CircuitBreaker
 {
+    /// <summary>The default number of consecutive failures that opens the breaker.</summary>
     public const int DefaultFailureThreshold = 5;
 
+    /// <summary>The default time the breaker stays open before going half-open.</summary>
     public static readonly TimeSpan DefaultCooldown = TimeSpan.FromSeconds(60);
 
     private readonly object _gate = new();
@@ -43,6 +50,11 @@ public sealed class CircuitBreaker
     private bool _trialInFlight;
     private int _generation;
 
+    /// <summary>Creates a breaker in the closed state.</summary>
+    /// <param name="failureThreshold">Consecutive failures that open the breaker. At least 1.</param>
+    /// <param name="cooldown">Time the breaker stays open, or null for the default.</param>
+    /// <param name="timeProvider">The clock for the cooldown, or null for the system clock.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A threshold below 1, or a negative cooldown.</exception>
     public CircuitBreaker(int failureThreshold = DefaultFailureThreshold, TimeSpan? cooldown = null, TimeProvider? timeProvider = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(failureThreshold, 1);
@@ -70,6 +82,8 @@ public sealed class CircuitBreaker
     /// Asks to make a call. Closed admits every caller. Half-open admits one trial and refuses the rest until
     /// that trial is recorded. Open refuses.
     /// </summary>
+    /// <param name="ticket">The admission record when the call is admitted; otherwise default.</param>
+    /// <returns>True when the call may proceed.</returns>
     public bool TryEnter(out BreakerTicket ticket)
     {
         lock (_gate)
@@ -94,6 +108,8 @@ public sealed class CircuitBreaker
     }
 
     /// <summary>Records the outcome of an admitted call. A ticket from an earlier state is ignored.</summary>
+    /// <param name="ticket">The ticket returned by <see cref="TryEnter"/>.</param>
+    /// <param name="failed">True when the call failed.</param>
     public void Record(BreakerTicket ticket, bool failed)
     {
         lock (_gate)
@@ -136,6 +152,7 @@ public sealed class CircuitBreaker
     /// Frees the trial slot when the trial never ran, for example when the pool was full or the caller cancelled.
     /// The breaker stays half-open, so another caller can run the trial. It is not counted as a failure.
     /// </summary>
+    /// <param name="ticket">The ticket of the trial that did not run.</param>
     public void ReleaseTrial(BreakerTicket ticket)
     {
         lock (_gate)

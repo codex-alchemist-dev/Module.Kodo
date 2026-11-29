@@ -5,8 +5,13 @@ namespace Cdax.Kodo.Incidents;
 /// <summary>Which incident event a notification announces.</summary>
 public enum IncidentNotice
 {
+    /// <summary>The incident was opened.</summary>
     Opened,
+
+    /// <summary>The incident was resolved.</summary>
     Resolved,
+
+    /// <summary>The incident was closed.</summary>
     Closed,
 }
 
@@ -26,6 +31,9 @@ public sealed class IncidentNotifier
     private readonly TimeProvider _time;
 
     /// <summary>Creates a notifier over the shared router and dispatcher.</summary>
+    /// <param name="router">The shared alert router.</param>
+    /// <param name="dispatcher">The shared alert dispatcher.</param>
+    /// <param name="timeProvider">The clock used to stamp the alert.</param>
     public IncidentNotifier(AlertRouter router, AlertDispatcher dispatcher, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(router);
@@ -37,6 +45,10 @@ public sealed class IncidentNotifier
     }
 
     /// <summary>The alert for an event. An opening carries the incident's severity; a resolution ends tracking; the close is informational.</summary>
+    /// <param name="incident">The incident record.</param>
+    /// <param name="notice">The event to announce.</param>
+    /// <returns>The alert for the event.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="notice"/> is not a known notice.</exception>
     public KodoAlert Build(IncidentRecord incident, IncidentNotice notice)
     {
         ArgumentNullException.ThrowIfNull(incident);
@@ -64,6 +76,10 @@ public sealed class IncidentNotifier
     }
 
     /// <summary>Routes the alert and sends what the router allows. A failed channel never throws; the router's answer says what happened.</summary>
+    /// <param name="incident">The incident record.</param>
+    /// <param name="notice">The event to announce.</param>
+    /// <param name="cancellationToken">A token that cancels the dispatch.</param>
+    /// <returns>The router's answer, with the deliveries it chose.</returns>
     public async ValueTask<AlertRouteResult> NotifyAsync(IncidentRecord incident, IncidentNotice notice, CancellationToken cancellationToken)
     {
         AlertRouteResult routed = _router.Route(Build(incident, notice));

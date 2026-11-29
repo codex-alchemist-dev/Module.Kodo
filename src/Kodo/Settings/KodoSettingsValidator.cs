@@ -10,8 +10,11 @@ public sealed record KodoSettingError(string Key, string Message);
 /// valid override applied; invalid overrides are left at their defaults and listed in <see cref="Errors"/>.
 /// Callers must refuse to start Kodo with the new values while <see cref="IsValid"/> is false.
 /// </summary>
+/// <param name="Settings">The settings with every valid override applied.</param>
+/// <param name="Errors">The problems found, empty when every value is valid.</param>
 public sealed record KodoSettingsResult(KodoSettings Settings, IReadOnlyList<KodoSettingError> Errors)
 {
+    /// <summary>True when no operator value had a problem.</summary>
     public bool IsValid => Errors.Count == 0;
 }
 
@@ -22,6 +25,10 @@ public sealed record KodoSettingsResult(KodoSettings Settings, IReadOnlyList<Kod
 /// </summary>
 public static class KodoSettingsValidator
 {
+    /// <summary>Validates operator values and applies each valid one over the defaults.</summary>
+    /// <param name="operatorValues">The operator's values, keyed by setting key.</param>
+    /// <returns>The merged settings and any errors.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="operatorValues"/> is null.</exception>
     public static KodoSettingsResult Validate(IReadOnlyDictionary<string, string> operatorValues)
     {
         ArgumentNullException.ThrowIfNull(operatorValues);

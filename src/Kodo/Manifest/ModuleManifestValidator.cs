@@ -14,13 +14,28 @@ public static class ModuleManifestValidator
     /// <summary>The health contract version this build understands (doc 46 section 10.4).</summary>
     public const int SupportedContract = 1;
 
+    /// <summary>The longest module name.</summary>
     public const int MaxNameLength = 80;
+
+    /// <summary>The longest version string.</summary>
     public const int MaxVersionLength = 64;
+
+    /// <summary>The longest permission entry.</summary>
     public const int MaxEntryLength = 128;
+
+    /// <summary>The longest runbook path.</summary>
     public const int MaxRunbookPathLength = 200;
+
+    /// <summary>The most dependencies in one list.</summary>
     public const int MaxDependencies = 64;
+
+    /// <summary>The most probes.</summary>
     public const int MaxProbes = 128;
+
+    /// <summary>The most runbooks.</summary>
     public const int MaxRunbooks = 32;
+
+    /// <summary>The most permissions.</summary>
     public const int MaxPermissions = 64;
 
     /// <summary>The longest self-test budget (doc 46 section 10.1: never more than 60 s).</summary>
@@ -40,6 +55,9 @@ public static class ModuleManifestValidator
     };
 
     /// <summary>Checks a decoded manifest against the section 11 rules. An empty list means it is structurally acceptable.</summary>
+    /// <param name="manifest">The decoded manifest.</param>
+    /// <param name="catalogue">The probe catalogue the manifest's probes are checked against.</param>
+    /// <returns>The findings, in a fixed order.</returns>
     public static IReadOnlyList<ModuleManifestProblem> Validate(ModuleManifest manifest, ModuleProbeCatalogue catalogue)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -56,6 +74,8 @@ public static class ModuleManifestValidator
     }
 
     /// <summary>True when <paramref name="path"/> is a relative <c>runbooks/*.json</c> path that cannot leave the package folder.</summary>
+    /// <param name="path">The runbook path to check.</param>
+    /// <returns>True when the path is confined.</returns>
     public static bool IsConfinedRunbookPath(string? path)
     {
         if (string.IsNullOrEmpty(path) || path.Length > MaxRunbookPathLength)

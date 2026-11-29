@@ -16,6 +16,14 @@ public sealed class TrendForecastProbe
     private SampleWindow _window;
     private string? _rejection;
 
+    /// <summary>Creates a probe for one series and threshold.</summary>
+    /// <param name="id">The probe id. Must not be null, empty or white space.</param>
+    /// <param name="time">The clock used to time samples and evaluations.</param>
+    /// <param name="threshold">The threshold the series is forecast to reach.</param>
+    /// <param name="direction">Whether the threshold is approached from below or above.</param>
+    /// <param name="options">The trend settings, or null for the defaults.</param>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is null, empty or white space.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="time"/> is null.</exception>
     public TrendForecastProbe(
         string id, TimeProvider time, double threshold, ThresholdDirection direction, TrendOptions? options = null)
     {
@@ -30,12 +38,21 @@ public sealed class TrendForecastProbe
         _window = new SampleWindow(_options);
     }
 
+    /// <summary>The probe id.</summary>
     public string Id { get; }
 
+    /// <summary>The forecast from the most recent evaluation, or null before the first one.</summary>
     public TrendForecast? LastForecast { get; private set; }
 
+    /// <summary>Records a value at the current time.</summary>
+    /// <param name="value">The sample value.</param>
+    /// <returns>The acceptance result.</returns>
     public SampleAcceptance Record(double value) => Record(_time.GetUtcNow(), value);
 
+    /// <summary>Records a value at the given time.</summary>
+    /// <param name="at">When the sample was taken.</param>
+    /// <param name="value">The sample value.</param>
+    /// <returns>The acceptance result.</returns>
     public SampleAcceptance Record(DateTimeOffset at, double value)
     {
         SampleAcceptance acceptance = _window.TryAdd(at, value);
@@ -43,6 +60,8 @@ public sealed class TrendForecastProbe
         return acceptance;
     }
 
+    /// <summary>Forecasts the series and maps the forecast to a probe result.</summary>
+    /// <returns>Unknown with its cause if the last sample was rejected, otherwise the mapped forecast.</returns>
     public ProbeResult Evaluate()
     {
         if (_rejection is not null)
@@ -56,10 +75,14 @@ public sealed class TrendForecastProbe
         return PredictionProbeMapper.ToProbeResult(forecast, _options);
     }
 
+    /// <summary>Copies the probe's saved samples into a memory record.</summary>
+    /// <returns>The memory record.</returns>
     public PredictionMemory ToMemory() =>
         new(PredictionMemory.CurrentVersion, _window.ToMemory(), null, null);
 
     /// <summary>Restores saved samples. Returns false, and keeps the current state, when the memory is not valid.</summary>
+    /// <param name="memory">The saved memory, or null.</param>
+    /// <returns>True when the samples were restored.</returns>
     public bool TryRestore(PredictionMemory? memory)
     {
         if (memory is null

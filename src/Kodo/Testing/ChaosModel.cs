@@ -3,11 +3,22 @@ namespace Cdax.Kodo.Testing;
 /// <summary>The experiment kinds of the chaos catalogue (doc 46 section 17.3).</summary>
 public enum ChaosFaultKind
 {
+    /// <summary>Kill a module.</summary>
     KillModule,
+
+    /// <summary>Slow a dependency down.</summary>
     SlowDependency,
+
+    /// <summary>Drop frames.</summary>
     DropFrames,
+
+    /// <summary>Fill a disk.</summary>
     FillDisk,
+
+    /// <summary>Skew the clock.</summary>
     SkewClock,
+
+    /// <summary>Pause the gateway.</summary>
     PauseGateway,
 
     /// <summary>Corrupt one slot copy. Sandbox only, always.</summary>
@@ -50,6 +61,8 @@ public sealed record ChaosOptions
     /// <summary>PROPOSED: how often the scheduler checks the gate and the duration while an experiment runs.</summary>
     public TimeSpan WatchInterval { get; init; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>Checks the intervals, limits and deadlines. A bad value throws.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A value is outside its allowed range.</exception>
     public void Validate()
     {
         if (MinInterval <= TimeSpan.Zero || MaxInterval < MinInterval)
@@ -83,18 +96,27 @@ public sealed record ChaosOptions
 /// What the gate says now. <see cref="Authorized"/> is true only after a caller holding <c>kodo.chaos.enable</c> passed step-up
 /// (the role check lives outside the core). <see cref="IncidentOpen"/> blocks chaos entirely (section 17.3).
 /// </summary>
+/// <param name="Authorized">True when a caller holding the enable right passed step-up.</param>
+/// <param name="IncidentOpen">True when an incident is open.</param>
 public readonly record struct ChaosGateState(bool Authorized, bool IncidentOpen)
 {
+    /// <summary>True when chaos may run: authorised and no incident open.</summary>
     public bool Open => Authorized && !IncidentOpen;
 }
 
 /// <summary>Supplies the gate state. Read before every decision and while an experiment runs.</summary>
 public interface IChaosGate
 {
+    /// <summary>The gate state now.</summary>
     ChaosGateState Current { get; }
 }
 
 /// <summary>One experiment to run in the sandbox.</summary>
+/// <param name="Sequence">The experiment's sequence number.</param>
+/// <param name="Kind">The kind of fault.</param>
+/// <param name="IntensityPercent">The blast radius as a percent of the sandbox.</param>
+/// <param name="MaxDuration">The longest the experiment may run.</param>
+/// <param name="StartedAt">When the experiment was started.</param>
 public sealed record ChaosExperiment(
     int Sequence,
     ChaosFaultKind Kind,
@@ -105,6 +127,7 @@ public sealed record ChaosExperiment(
 /// <summary>How an experiment ended.</summary>
 public enum ChaosOutcome
 {
+    /// <summary>The experiment ran to its end.</summary>
     Completed,
 
     /// <summary>The abort condition fired and the sandbox stopped within the deadline.</summary>
@@ -118,6 +141,12 @@ public enum ChaosOutcome
 }
 
 /// <summary>What the sandbox saw (section 17.3).</summary>
+/// <param name="Experiment">The experiment this is the result of.</param>
+/// <param name="Outcome">How the experiment ended.</param>
+/// <param name="HypothesisHeld">True when the hypothesis held.</param>
+/// <param name="DataLossInvariantHeld">True when no data was lost.</param>
+/// <param name="ExpectedAlertFired">True when the expected alert fired.</param>
+/// <param name="UnexpectedCriticalAlert">True when an unexpected critical alert fired.</param>
 /// <param name="Recovery">Time to recover, or null when it never did.</param>
 /// <param name="RunbookSucceeded">Whether a runbook ran and succeeded, or null when none was needed.</param>
 public sealed record ChaosExperimentResult(
@@ -139,20 +168,43 @@ public interface IChaosSandbox
     /// <summary>True only for a real sandbox copy on separate storage with fake data. The scheduler refuses anything else.</summary>
     bool IsSandbox { get; }
 
+    /// <summary>Runs one experiment in the sandbox.</summary>
+    /// <param name="experiment">The experiment to run.</param>
+    /// <param name="cancellationToken">Cancelled when the experiment must stop.</param>
+    /// <returns>What the sandbox saw.</returns>
     Task<ChaosExperimentResult> RunAsync(ChaosExperiment experiment, CancellationToken cancellationToken);
 }
 
 /// <summary>The scheduler's decision for now.</summary>
 public enum ChaosDecisionKind
 {
+    /// <summary>Chaos is turned off.</summary>
     Disabled,
+
+    /// <summary>The gate is not authorised.</summary>
     GateClosed,
+
+    /// <summary>An incident is open.</summary>
     IncidentOpen,
+
+    /// <summary>The target is not a sandbox.</summary>
     NotSandbox,
+
+    /// <summary>No fault kind is allowed.</summary>
     NoAllowedKinds,
+
+    /// <summary>An experiment is already running.</summary>
     Busy,
+
+    /// <summary>The next experiment is not due yet.</summary>
     NotDue,
+
+    /// <summary>An experiment starts now.</summary>
     Start,
 }
 
+/// <summary>The scheduler's decision, with the experiment when one starts.</summary>
+/// <param name="Kind">The decision.</param>
+/// <param name="Experiment">The experiment that starts, or null.</param>
+/// <param name="NextDueAt">When the next experiment is due, or null.</param>
 public sealed record ChaosDecision(ChaosDecisionKind Kind, ChaosExperiment? Experiment, DateTimeOffset? NextDueAt);

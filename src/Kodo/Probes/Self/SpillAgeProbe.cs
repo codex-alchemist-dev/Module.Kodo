@@ -10,11 +10,18 @@ public sealed class SpillAgeProbe
     /// <summary>PROPOSED warning age. Operator setting once the Kodo settings registry carries it.</summary>
     public static readonly TimeSpan DefaultWarnAge = TimeSpan.FromHours(1);
 
+    /// <summary>The probe id, as in section 7.5.</summary>
     public const string Id = "kodo.self.spill";
 
     private readonly IKodoSelfReadings _readings;
     private readonly TimeProvider _timeProvider;
 
+    /// <summary>Creates the spill age probe.</summary>
+    /// <param name="readings">The source of the spill state.</param>
+    /// <param name="warnAge">The age at which the probe turns amber, or null for the default.</param>
+    /// <param name="timeProvider">The clock, or null for the system clock.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="readings"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="warnAge"/> is not above zero.</exception>
     public SpillAgeProbe(IKodoSelfReadings readings, TimeSpan? warnAge = null, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(readings);
@@ -27,9 +34,13 @@ public sealed class SpillAgeProbe
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
+    /// <summary>The age at which the probe turns amber.</summary>
     public TimeSpan WarnAge { get; }
 
     /// <summary>Reads the spill state and returns the observation. An unreadable spill is red, never green.</summary>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>The probe result for the spill.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when the caller cancels.</exception>
     public async Task<ProbeResult> RunAsync(CancellationToken cancellationToken)
     {
         SpillFileReading? reading;
@@ -46,6 +57,10 @@ public sealed class SpillAgeProbe
     }
 
     /// <summary>The pure rule. A future timestamp is unknown, because the clock or the file cannot be trusted.</summary>
+    /// <param name="reading">The spill reading, or null when there is no spill file.</param>
+    /// <param name="now">The current instant.</param>
+    /// <param name="warnAge">The age at which the probe turns amber.</param>
+    /// <returns>The probe result for the spill.</returns>
     public static ProbeResult Evaluate(SpillFileReading? reading, DateTimeOffset now, TimeSpan warnAge)
     {
         if (reading is not { } spill)

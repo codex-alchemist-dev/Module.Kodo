@@ -2,7 +2,7 @@ namespace Cdax.Kodo.Chaos;
 
 /// <summary>
 /// Chaos gate settings (doc 46 sections 17.3 and 17.7). Off by default. The limits may be tightened by the operator but never loosened
-/// past the hard ceilings, so <see cref="Validate"/> reports a value above a ceiling as invalid and the gate then refuses everything.
+/// past the hard ceilings, so <c>Validate</c> reports a value above a ceiling as invalid and the gate then refuses everything.
 /// </summary>
 public sealed record ChaosSettings
 {

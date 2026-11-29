@@ -9,25 +9,64 @@ namespace Cdax.Kodo.Settings;
 /// </summary>
 public static class KodoSettingKey
 {
+    /// <summary>Backoff in seconds between sentinel restarts of Kodo.</summary>
     public const string RestartBackoffSeconds = "kodo.supervise.restart_backoff_s";
+
+    /// <summary>Starts inside the crash-loop window that count as a crash loop.</summary>
     public const string CrashLoopStarts = "kodo.supervise.crash_loop.starts";
+
+    /// <summary>Length of the crash-loop window in minutes.</summary>
     public const string CrashLoopWindowMinutes = "kodo.supervise.crash_loop.window_min";
+
+    /// <summary>Concurrency of the local probe pool.</summary>
     public const string PoolLocalConcurrency = "kodo.probe.pool.local.concurrency";
+
+    /// <summary>Concurrency of the db probe pool.</summary>
     public const string PoolDbConcurrency = "kodo.probe.pool.db.concurrency";
+
+    /// <summary>Concurrency of the external probe pool.</summary>
     public const string PoolExternalConcurrency = "kodo.probe.pool.external.concurrency";
+
+    /// <summary>Concurrency of the slow probe pool.</summary>
     public const string PoolSlowConcurrency = "kodo.probe.pool.slow.concurrency";
+
+    /// <summary>Default hard timeout for a probe, in milliseconds.</summary>
     public const string ProbeTimeoutMs = "kodo.probe.timeout_ms.default";
+
+    /// <summary>Consecutive failures that open a probe or sink breaker.</summary>
     public const string BreakerFailures = "kodo.probe.breaker.failures";
+
+    /// <summary>Cooldown before a breaker goes half-open, in seconds.</summary>
     public const string BreakerCooldownSeconds = "kodo.probe.breaker.cooldown_s";
+
+    /// <summary>Stability window in seconds that must pass before a state returns to healthy.</summary>
     public const string StabilityWindowSeconds = "kodo.state.stability_window_s";
+
+    /// <summary>State transitions inside the flap window that force degraded.</summary>
     public const string FlapLimitTransitions = "kodo.state.flap_limit.transitions";
+
+    /// <summary>Length of the flap window in minutes.</summary>
     public const string FlapLimitWindowMinutes = "kodo.state.flap_limit.window_min";
+
+    /// <summary>Minutes between integrity scans.</summary>
     public const string IntegrityScanIntervalMinutes = "kodo.integrity.scan_interval_min";
+
+    /// <summary>Probation in minutes for integrity findings.</summary>
     public const string IntegrityProbationMinutes = "kodo.integrity.probation_min";
+
+    /// <summary>Journal records between checkpoints.</summary>
     public const string JournalCheckpointRecords = "kodo.journal.checkpoint_records";
+
+    /// <summary>Minutes between journal checkpoints.</summary>
     public const string JournalCheckpointMinutes = "kodo.journal.checkpoint_minutes";
+
+    /// <summary>Size bound of the journal spill file, in megabytes.</summary>
     public const string JournalSpillMaxMb = "kodo.journal.spill_max_mb";
+
+    /// <summary>Target percent for company server availability.</summary>
     public const string SloServerAvailabilityTarget = "kodo.slo.server_availability.target";
+
+    /// <summary>Minutes before an unacknowledged critical alert escalates.</summary>
     public const string AlertEscalationCriticalMinutes = "kodo.alert.escalation_min.critical";
 
     /// <summary>Every setting, in doc order.</summary>
@@ -79,5 +118,7 @@ public static class KodoSettingKey
         All.ToDictionary(definition => definition.Key, StringComparer.Ordinal);
 
     /// <summary>Looks up a setting by key, or returns null when the key is not in the catalogue.</summary>
+    /// <param name="key">The setting key.</param>
+    /// <returns>The setting definition, or null when the key is unknown.</returns>
     public static KodoSettingDefinition? Find(string key) => _byKey.GetValueOrDefault(key);
 }

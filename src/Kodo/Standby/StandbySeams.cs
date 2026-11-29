@@ -23,7 +23,7 @@ public interface IStandbyWitness
 }
 
 /// <summary>
-/// The journal seam. <paramref name="kind"/> and <paramref name="payload"/> are what the Kodo journal chains into a
+/// The journal seam. <c>kind</c> and <c>payload</c> are what the Kodo journal chains into a
 /// <see cref="Kodo.Journal.JournalRecord"/>; the payload is the canonical <see cref="StandbyState"/>, so the epoch is in every
 /// record. The implementation throws <see cref="IOException"/> when it cannot write.
 /// </summary>

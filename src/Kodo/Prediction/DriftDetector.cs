@@ -6,8 +6,11 @@ public enum DriftState
     /// <summary>No assessment is possible (warming up or a rejected sample). See the cause. Never read as healthy.</summary>
     Unknown,
 
+    /// <summary>The series is within its baseline. No drift is signalled.</summary>
     Stable,
+    /// <summary>The series has drifted above its baseline.</summary>
     DriftUp,
+    /// <summary>The series has drifted below its baseline.</summary>
     DriftDown,
 }
 
@@ -15,8 +18,15 @@ public enum DriftState
 /// A drift assessment. <see cref="StartedAt"/> is when the excursion began and <see cref="Magnitude"/> is the CUSUM
 /// statistic in scale units. It is only ever shown beside the cause, never as a score on its own.
 /// </summary>
+/// <param name="State">Where the series sits against its baseline.</param>
+/// <param name="Cause">The cause string for the state, or null when stable.</param>
+/// <param name="StartedAt">When the excursion began, or null when there is none.</param>
+/// <param name="Magnitude">The CUSUM statistic in scale units.</param>
 public sealed record DriftAssessment(DriftState State, string? Cause, DateTimeOffset? StartedAt, double Magnitude)
 {
+    /// <summary>An assessment that is unknown, with its cause.</summary>
+    /// <param name="cause">The cause string.</param>
+    /// <returns>An unknown assessment.</returns>
     public static DriftAssessment Unknown(string cause) => new(DriftState.Unknown, cause, null, 0);
 }
 
@@ -34,6 +44,10 @@ public sealed class DriftDetector
     private long? _positiveStart;
     private long? _negativeStart;
 
+    /// <summary>Creates a detector with clean CUSUM state. The options are validated first.</summary>
+    /// <param name="options">The baseline and drift settings.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A setting is out of range.</exception>
     public DriftDetector(BaselineOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -42,6 +56,9 @@ public sealed class DriftDetector
     }
 
     /// <summary>Feeds one residual (value minus baseline median, in scale units) and returns the assessment.</summary>
+    /// <param name="at">When the residual was taken, in UTC.</param>
+    /// <param name="residual">The residual, in scale units.</param>
+    /// <returns>The current drift assessment.</returns>
     public DriftAssessment Update(DateTimeOffset at, double residual)
     {
         if (!double.IsFinite(residual))
@@ -71,8 +88,15 @@ public sealed class DriftDetector
         return new DriftAssessment(DriftState.Stable, null, null, 0);
     }
 
+    /// <summary>Copies the CUSUM state into a memory record for saving.</summary>
+    /// <returns>The memory record.</returns>
     public DriftMemory ToMemory() => new(_positive, _negative, _positiveStart, _negativeStart);
 
+    /// <summary>Rebuilds a detector from saved CUSUM state. Returns false when the memory is not valid.</summary>
+    /// <param name="memory">The saved memory, or null.</param>
+    /// <param name="options">The settings to restore under.</param>
+    /// <param name="detector">The restored detector when true; otherwise null.</param>
+    /// <returns>True when the memory was valid and restored.</returns>
     public static bool TryRestore(DriftMemory? memory, BaselineOptions options, out DriftDetector? detector)
     {
         detector = null;

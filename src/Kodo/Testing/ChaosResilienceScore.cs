@@ -3,6 +3,12 @@ namespace Cdax.Kodo.Testing;
 /// <summary>The resilience report (doc 46 section 17.3). It describes the sandbox, not production.</summary>
 /// <param name="Score">0 to 100, or null when no experiment ran.</param>
 /// <param name="Capped">True when a data-loss invariant failure capped the score at 40.</param>
+/// <param name="HypothesisRate">The share of hypotheses that held, from 0 to 1.</param>
+/// <param name="RecoveryScore">The recovery score, from 0 to 1.</param>
+/// <param name="DataLossPassRate">The share of data-loss checks that passed, from 0 to 1.</param>
+/// <param name="AlertCorrectness">The share of alerts that were correct, from 0 to 1.</param>
+/// <param name="RunbookSuccess">The share of runbook steps that succeeded, from 0 to 1.</param>
+/// <param name="Findings">Human-readable findings from the run.</param>
 public sealed record ChaosScoreReport(
     int? Score,
     bool Capped,
@@ -20,8 +26,15 @@ public sealed record ChaosScoreReport(
 /// </summary>
 public static class ChaosResilienceScore
 {
+    /// <summary>The score cap when a data-loss invariant fails.</summary>
     public const int DataLossCap = 40;
 
+    /// <summary>Computes the resilience report from experiment results.</summary>
+    /// <param name="results">The results of the experiments.</param>
+    /// <param name="recoveryTarget">The recovery time that scores full marks.</param>
+    /// <returns>The resilience report.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="results"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="recoveryTarget"/> is zero or negative.</exception>
     public static ChaosScoreReport Compute(IReadOnlyList<ChaosExperimentResult> results, TimeSpan recoveryTarget)
     {
         ArgumentNullException.ThrowIfNull(results);

@@ -8,22 +8,55 @@ namespace Cdax.Kodo.Responder;
 /// <summary>The permission names of doc 46 section 14.5. The responder names a required control and nothing more; the role model (doc 48) decides who holds it.</summary>
 public static class KodoControls
 {
+    /// <summary>Permission to view status.</summary>
     public const string ViewStatus = "kodo.view.status";
+
+    /// <summary>Permission to view logs.</summary>
     public const string ViewLogs = "kodo.view.logs";
+
+    /// <summary>Permission to view traces.</summary>
     public const string ViewTraces = "kodo.view.traces";
+
+    /// <summary>Permission to view the fleet.</summary>
     public const string ViewFleet = "kodo.view.fleet";
+
+    /// <summary>Permission to view the audit record.</summary>
     public const string ViewAudit = "kodo.view.audit";
+
+    /// <summary>Permission to restart a component.</summary>
     public const string ControlRestart = "kodo.control.restart";
+
+    /// <summary>Permission to isolate a component.</summary>
     public const string ControlIsolate = "kodo.control.isolate";
+
+    /// <summary>Permission to roll back a component.</summary>
     public const string ControlRollback = "kodo.control.rollback";
+
+    /// <summary>Permission to run a runbook.</summary>
     public const string RunbookRun = "kodo.runbook.run";
+
+    /// <summary>Permission to approve a runbook run.</summary>
     public const string RunbookApprove = "kodo.runbook.approve";
+
+    /// <summary>Permission to enter an incident.</summary>
     public const string IncidentEnter = "kodo.incident.enter";
+
+    /// <summary>Permission to exit an incident.</summary>
     public const string IncidentExit = "kodo.incident.exit";
+
+    /// <summary>Permission to approve a failover.</summary>
     public const string FailoverApprove = "kodo.failover.approve";
+
+    /// <summary>Permission to enable chaos testing.</summary>
     public const string ChaosEnable = "kodo.chaos.enable";
+
+    /// <summary>Permission to manage webhooks.</summary>
     public const string WebhookManage = "kodo.webhook.manage";
+
+    /// <summary>Permission to export data.</summary>
     public const string Export = "kodo.export";
+
+    /// <summary>Permission to change Kodo settings.</summary>
     public const string SettingsKodo = "kodo.settings.kodo";
 
     /// <summary>Every control name.</summary>
@@ -56,8 +89,13 @@ public enum RunbookStepKind
 /// <summary>How risky a runbook is. High always needs approval and step-up.</summary>
 public enum RunbookRisk
 {
+    /// <summary>Low risk.</summary>
     Low,
+
+    /// <summary>Medium risk.</summary>
     Medium,
+
+    /// <summary>High risk. Always needs approval and step-up.</summary>
     High,
 }
 
@@ -229,6 +267,9 @@ public sealed record RunbookDefinition(
 public static class RunbookCanonical
 {
     /// <summary>The canonical UTF-8 bytes: fixed key order, parameters sorted by name, no insignificant whitespace.</summary>
+    /// <param name="definition">The definition to encode.</param>
+    /// <returns>The canonical UTF-8 bytes.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="definition"/> is null.</exception>
     public static byte[] Bytes(RunbookDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -253,6 +294,8 @@ public static class RunbookCanonical
     }
 
     /// <summary>The lowercase hex SHA-256 of <see cref="Bytes"/>.</summary>
+    /// <param name="definition">The definition to hash.</param>
+    /// <returns>The lowercase hex SHA-256 digest.</returns>
     public static string Digest(RunbookDefinition definition) => Convert.ToHexStringLower(SHA256.HashData(Bytes(definition)));
 
     private static void WriteList(Utf8JsonWriter w, string name, IReadOnlyList<RunbookStep> steps)
@@ -298,6 +341,9 @@ public sealed class RunbookCatalogue
     private readonly Dictionary<(string, int), CatalogueEntry> _entries = [];
 
     /// <summary>Creates a catalogue that trusts one signing key.</summary>
+    /// <param name="verifier">Verifies signatures.</param>
+    /// <param name="publicKey">The one public key the catalogue trusts.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="verifier"/> is null.</exception>
     public RunbookCatalogue(IRuntimeSignatureVerifier verifier, ReadOnlySpan<byte> publicKey)
     {
         ArgumentNullException.ThrowIfNull(verifier);
@@ -309,6 +355,10 @@ public sealed class RunbookCatalogue
     public int Count => _entries.Count;
 
     /// <summary>Adds a signed runbook. Returns null when accepted, otherwise the refusal code.</summary>
+    /// <param name="definition">The runbook to add.</param>
+    /// <param name="signature">The signature over its canonical bytes.</param>
+    /// <returns>Null when accepted, otherwise the refusal code.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="definition"/> is null.</exception>
     public string? TryAdd(RunbookDefinition definition, ReadOnlySpan<byte> signature)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -335,9 +385,15 @@ public sealed class RunbookCatalogue
     }
 
     /// <summary>Finds a runbook by id and version.</summary>
+    /// <param name="id">The runbook id.</param>
+    /// <param name="version">The version to find.</param>
+    /// <param name="entry">The entry, when found; otherwise null.</param>
+    /// <returns>True when the runbook is in the catalogue.</returns>
     public bool TryGet(string id, int version, out CatalogueEntry? entry) => _entries.TryGetValue((id, version), out entry);
 
     /// <summary>The highest version of a runbook, or null.</summary>
+    /// <param name="id">The runbook id.</param>
+    /// <returns>The entry with the highest version, or null when none exists.</returns>
     public CatalogueEntry? Latest(string id) =>
         _entries.Where(pair => pair.Key.Item1 == id).OrderByDescending(pair => pair.Key.Item2).Select(pair => pair.Value).FirstOrDefault();
 }

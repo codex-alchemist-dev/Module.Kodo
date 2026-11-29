@@ -8,12 +8,25 @@ namespace Cdax.Kodo.Incidents;
 /// <summary>The evidence an incident snapshots (doc 46 section 16.3 item 3), in the order the manifest lists it.</summary>
 public enum EvidenceKind
 {
+    /// <summary>The journal segment.</summary>
     JournalSegment,
+
+    /// <summary>The logs.</summary>
     Logs,
+
+    /// <summary>The configuration.</summary>
     Configuration,
+
+    /// <summary>The runtime slot hashes.</summary>
     RuntimeSlotHashes,
+
+    /// <summary>The database summary (counts and versions only).</summary>
     DatabaseSummary,
+
+    /// <summary>The probe results.</summary>
     ProbeResults,
+
+    /// <summary>The fleet list.</summary>
     FleetList,
 }
 
@@ -56,6 +69,8 @@ public sealed record EvidenceManifest(int Version, string IncidentId, DateTimeOf
     public const int CurrentVersion = 1;
 
     /// <summary>Recomputes every chain hash and the root. Returns the first entry index that does not match, or null (<see cref="Root"/> mismatch alone returns -1).</summary>
+    /// <param name="manifest">The manifest to check.</param>
+    /// <returns>The index of the first broken entry, -1 for a root mismatch, or null when the chain is intact.</returns>
     public static int? FirstBroken(EvidenceManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -79,6 +94,9 @@ public sealed record EvidenceManifest(int Version, string IncidentId, DateTimeOf
     /// Checks stored content against the manifest. Returns the names of collected items whose bytes are missing or no longer match their
     /// size and hash. An empty list means the content is intact.
     /// </summary>
+    /// <param name="manifest">The manifest to check against.</param>
+    /// <param name="read">Returns the stored bytes for an item name, or null when they are missing.</param>
+    /// <returns>The names of the collected items that do not match.</returns>
     public static IReadOnlyList<string> ContentMismatches(EvidenceManifest manifest, Func<string, byte[]?> read)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -133,6 +151,9 @@ public interface IEvidenceSource
     EvidenceKind Kind { get; }
 
     /// <summary>Collects the parts. May return several (for example the current and the previous day of logs).</summary>
+    /// <param name="request">What is asked for.</param>
+    /// <param name="cancellationToken">A token that cancels the collection.</param>
+    /// <returns>The collected parts.</returns>
     ValueTask<IReadOnlyList<EvidencePart>> CollectAsync(EvidenceRequest request, CancellationToken cancellationToken);
 }
 
@@ -143,6 +164,10 @@ public interface IEvidenceSource
 public interface IEvidenceRedactor
 {
     /// <summary>Redacts one part.</summary>
+    /// <param name="kind">The evidence kind of the part.</param>
+    /// <param name="name">The part's component id.</param>
+    /// <param name="content">The raw bytes.</param>
+    /// <returns>The redacted bytes, or null to drop the part.</returns>
     byte[]? Redact(EvidenceKind kind, string name, ReadOnlySpan<byte> content);
 }
 
@@ -150,9 +175,15 @@ public interface IEvidenceRedactor
 public interface IEvidenceSink
 {
     /// <summary>Stores one item's bytes.</summary>
+    /// <param name="incidentId">The incident the item belongs to.</param>
+    /// <param name="name">The item's component id, used as its file name.</param>
+    /// <param name="content">The bytes to store.</param>
+    /// <param name="cancellationToken">A token that cancels the write.</param>
     ValueTask WriteItemAsync(string incidentId, string name, ReadOnlyMemory<byte> content, CancellationToken cancellationToken);
 
     /// <summary>Stores the sealed manifest.</summary>
+    /// <param name="manifest">The manifest to store.</param>
+    /// <param name="cancellationToken">A token that cancels the write.</param>
     ValueTask WriteManifestAsync(EvidenceManifest manifest, CancellationToken cancellationToken);
 }
 
@@ -202,6 +233,11 @@ public sealed class IncidentEvidenceCollector
     private readonly TimeProvider _time;
 
     /// <summary>Creates a collector. The options are validated. A redactor is required.</summary>
+    /// <param name="sources">The evidence sources. They run in kind order.</param>
+    /// <param name="redactor">The redaction hook every part goes through.</param>
+    /// <param name="sink">Where the items and the manifest are stored.</param>
+    /// <param name="options">The evidence limits.</param>
+    /// <param name="timeProvider">The clock used to stamp the snapshot.</param>
     public IncidentEvidenceCollector(
         IEnumerable<IEvidenceSource> sources, IEvidenceRedactor redactor, IEvidenceSink sink, EvidenceOptions options, TimeProvider timeProvider)
     {
@@ -219,9 +255,16 @@ public sealed class IncidentEvidenceCollector
     }
 
     /// <summary>The trigger window start for an incident opened at <paramref name="openedAt"/>.</summary>
+    /// <param name="openedAt">When the incident opened.</param>
+    /// <returns>The opening time minus the trigger window.</returns>
     public DateTimeOffset WindowStart(DateTimeOffset openedAt) => openedAt - _options.TriggerWindow;
 
     /// <summary>Takes the snapshot and seals the manifest. Throws <see cref="IOException"/> when the manifest cannot be stored.</summary>
+    /// <param name="incidentId">The incident to snapshot.</param>
+    /// <param name="openedAt">When the incident opened. The trigger window starts before it.</param>
+    /// <param name="cancellationToken">A token that cancels the snapshot.</param>
+    /// <returns>The sealed manifest.</returns>
+    /// <exception cref="IOException">The manifest cannot be stored.</exception>
     public async ValueTask<EvidenceManifest> CollectAsync(string incidentId, DateTimeOffset openedAt, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(incidentId);

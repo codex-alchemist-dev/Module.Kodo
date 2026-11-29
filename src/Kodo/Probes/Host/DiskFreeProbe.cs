@@ -16,6 +16,12 @@ public sealed class DiskFreeProbe
     private readonly IHostReadings _readings;
     private readonly string _volume;
 
+    /// <summary>Creates a probe for one volume.</summary>
+    /// <param name="readings">The source of disk readings.</param>
+    /// <param name="volume">The volume name, used in the probe id.</param>
+    /// <param name="thresholds">The thresholds, or null for the defaults.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="readings"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="volume"/> is null, empty or white space.</exception>
     public DiskFreeProbe(IHostReadings readings, string volume, UsedPercentThresholds? thresholds = null)
     {
         ArgumentNullException.ThrowIfNull(readings);
@@ -30,9 +36,13 @@ public sealed class DiskFreeProbe
     /// <summary>The probe id, with the volume name, as in section 9.1.</summary>
     public string Id { get; }
 
+    /// <summary>The warning and high thresholds in use.</summary>
     public UsedPercentThresholds Thresholds { get; }
 
     /// <summary>Reads the volume and returns the observation. Read failures are unknown, never green.</summary>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>The probe result for the volume.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when the caller cancels.</exception>
     public async Task<ProbeResult> RunAsync(CancellationToken cancellationToken)
     {
         DiskReading reading;
@@ -49,6 +59,9 @@ public sealed class DiskFreeProbe
     }
 
     /// <summary>The pure rule: used percent against the thresholds. An impossible reading is unknown.</summary>
+    /// <param name="reading">The disk reading to judge.</param>
+    /// <param name="thresholds">The thresholds to compare against.</param>
+    /// <returns>The probe result for the reading.</returns>
     public static ProbeResult Evaluate(DiskReading reading, UsedPercentThresholds thresholds)
     {
         ArgumentNullException.ThrowIfNull(thresholds);

@@ -1,6 +1,12 @@
 namespace Cdax.Kodo.Prediction;
 
-/// <summary>The learned normal for one hour of the week. <see cref="WarmedUp"/> is false until enough weeks exist.</summary>
+/// <summary>
+/// The learned normal for one hour of the week. <see cref="WarmedUp"/> is false until enough weeks exist.
+/// </summary>
+/// <param name="WarmedUp">True when enough weeks exist for the baseline to be used.</param>
+/// <param name="Median">The robust location (median). Zero when not warmed up.</param>
+/// <param name="Scale">The robust scale, never below the configured floors. Zero when not warmed up.</param>
+/// <param name="Weeks">The number of earlier weeks the reading used.</param>
 public readonly record struct BaselineReading(bool WarmedUp, double Median, double Scale, int Weeks);
 
 /// <summary>
@@ -15,6 +21,10 @@ public sealed class BaselineLearner
     private readonly List<Entry>[] _buckets = new List<Entry>[BaselineOptions.BucketCount];
     private long? _lastTicks;
 
+    /// <summary>Creates an empty learner. The options are validated first.</summary>
+    /// <param name="options">The baseline settings.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A setting is out of range.</exception>
     public BaselineLearner(BaselineOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -42,6 +52,10 @@ public sealed class BaselineLearner
         return ((int)(hour % BaselineOptions.BucketCount), hour / BaselineOptions.BucketCount);
     }
 
+    /// <summary>Checks a sample against the learner without changing it.</summary>
+    /// <param name="at">When the sample was taken, in UTC.</param>
+    /// <param name="value">The sample value.</param>
+    /// <returns>Accepted, Invalid or OutOfOrder.</returns>
     public SampleAcceptance Check(DateTimeOffset at, double value)
     {
         if (!double.IsFinite(value) || Math.Abs(value) > _options.MaxAbsValue || Locate(at) is null)
@@ -53,6 +67,8 @@ public sealed class BaselineLearner
     }
 
     /// <summary>The baseline for the bucket of <paramref name="at"/>, from earlier weeks only.</summary>
+    /// <param name="at">The time whose hour-of-week bucket is read.</param>
+    /// <returns>The reading. Not warmed up when the time is before 1970 or too few weeks exist.</returns>
     public BaselineReading Read(DateTimeOffset at)
     {
         if (Locate(at) is not { } where)
@@ -88,6 +104,10 @@ public sealed class BaselineLearner
         return new BaselineReading(true, median, scale, values.Count);
     }
 
+    /// <summary>Adds a sample if it is accepted. Rejected samples change nothing.</summary>
+    /// <param name="at">When the sample was taken, in UTC.</param>
+    /// <param name="value">The sample value.</param>
+    /// <returns>The acceptance result.</returns>
     public SampleAcceptance TryAdd(DateTimeOffset at, double value)
     {
         SampleAcceptance acceptance = Check(at, value);
@@ -104,6 +124,8 @@ public sealed class BaselineLearner
         return SampleAcceptance.Accepted;
     }
 
+    /// <summary>Copies the learner's stored values into a memory record for saving.</summary>
+    /// <returns>The memory record.</returns>
     public BaselineMemory ToMemory()
     {
         var buckets = new List<BucketRecord>();
@@ -119,6 +141,10 @@ public sealed class BaselineLearner
     }
 
     /// <summary>Rebuilds a learner from saved memory. Returns false when the memory is not valid, and the caller starts fresh.</summary>
+    /// <param name="memory">The saved memory, or null.</param>
+    /// <param name="options">The baseline settings to restore under.</param>
+    /// <param name="learner">The restored learner when true; otherwise null.</param>
+    /// <returns>True when the memory was valid and restored.</returns>
     public static bool TryRestore(BaselineMemory? memory, BaselineOptions options, out BaselineLearner? learner)
     {
         learner = null;

@@ -5,13 +5,28 @@ namespace Cdax.Kodo.Evaluator;
 /// </summary>
 public enum KodoCategory
 {
+    /// <summary>The server category.</summary>
     Server,
+
+    /// <summary>The data category.</summary>
     Data,
+
+    /// <summary>The security category.</summary>
     Security,
+
+    /// <summary>The modules category.</summary>
     Modules,
+
+    /// <summary>The host category.</summary>
     Host,
+
+    /// <summary>The network category.</summary>
     Network,
+
+    /// <summary>The fleet category.</summary>
     Fleet,
+
+    /// <summary>The models category.</summary>
     Models,
 }
 
@@ -49,6 +64,7 @@ public static class KodoScore
     /// <param name="categoryScores">A score from 0 to 100 for every category.</param>
     /// <param name="observation">The same observation the state was evaluated from. Only its critical facts are read.</param>
     /// <param name="weights">Category weights, all non-negative with a positive total. Defaults to <see cref="DefaultWeights"/>.</param>
+    /// <returns>The overall score from 0 to 100, after the caps.</returns>
     public static int Compute(
         IReadOnlyDictionary<KodoCategory, int> categoryScores,
         KodoObservation observation,
@@ -97,6 +113,8 @@ public static class KodoScore
     /// <summary>
     /// The highest score the observation allows (section 12.2): 100 when no cap applies, otherwise the lowest applicable cap.
     /// </summary>
+    /// <param name="observation">The observation whose critical facts set the caps.</param>
+    /// <returns>The highest allowed score.</returns>
     public static int CapFor(KodoObservation observation)
     {
         ArgumentNullException.ThrowIfNull(observation);

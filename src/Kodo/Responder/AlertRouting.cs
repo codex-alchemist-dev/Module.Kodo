@@ -14,6 +14,7 @@ public sealed record AlertPayload(string EventType, string EventId, DateTimeOffs
     /// The signed-webhook envelope for this payload. It goes through <see cref="KodoWebhookEnvelopeBuilder"/>, so one encoding rule
     /// and one identifier check serve every channel; signing and retry stay in the export code.
     /// </summary>
+    /// <returns>The webhook envelope for this payload.</returns>
     public KodoWebhookEnvelope ToWebhookEnvelope() => KodoWebhookEnvelopeBuilder.Build(EventType, EventId, OccurredAt, Identifiers);
 }
 
@@ -85,7 +86,10 @@ public sealed record AlertEscalation(
 /// <summary>The outcome of one send, as the channel reports it.</summary>
 public enum AlertSendOutcome
 {
+    /// <summary>The channel accepted the delivery.</summary>
     Sent,
+
+    /// <summary>The channel did not send the delivery.</summary>
     Failed,
 }
 
@@ -99,6 +103,9 @@ public interface IAlertChannel
     AlertChannelKind Kind { get; }
 
     /// <summary>Sends one delivery.</summary>
+    /// <param name="delivery">The delivery to send.</param>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>Sent or failed.</returns>
     ValueTask<AlertSendOutcome> SendAsync(AlertDelivery delivery, CancellationToken cancellationToken);
 }
 
@@ -110,6 +117,8 @@ public static class AlertPayloads
         new HashSet<string>(StringComparer.Ordinal) { "alert_id", "severity", "category", "rule", "fingerprint", "resolved", "grouped_count", "escalation" };
 
     /// <summary>The wire word of a severity.</summary>
+    /// <param name="severity">The severity.</param>
+    /// <returns>The lowercase wire word.</returns>
     public static string Word(AlertSeverity severity) => severity switch
     {
         AlertSeverity.Info => "info",
@@ -119,6 +128,11 @@ public static class AlertPayloads
     };
 
     /// <summary>The payload one channel gets.</summary>
+    /// <param name="channel">The channel the payload is for.</param>
+    /// <param name="alert">The alert.</param>
+    /// <param name="alertId">The router's id for the alert.</param>
+    /// <param name="level">0 for the first delivery; 1 and up for escalations.</param>
+    /// <returns>The identifiers-only payload.</returns>
     public static AlertPayload For(AlertChannelKind channel, KodoAlert alert, string alertId, int level)
     {
         string eventId = level == 0 ? alertId : $"{alertId}-e{level}";
@@ -178,6 +192,9 @@ public sealed class AlertRouter
     private long _sequence;
 
     /// <summary>Creates a router. The options are validated.</summary>
+    /// <param name="options">Routing limits and channel settings.</param>
+    /// <param name="timeProvider">The clock.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> or <paramref name="timeProvider"/> is null.</exception>
     public AlertRouter(AlertOptions options, TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -191,6 +208,9 @@ public sealed class AlertRouter
     public int PendingAcknowledgements => _pending.Count;
 
     /// <summary>Routes one alert.</summary>
+    /// <param name="alert">The alert to route.</param>
+    /// <returns>What the router decided, and what to send.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="alert"/> is null.</exception>
     public AlertRouteResult Route(KodoAlert alert)
     {
         ArgumentNullException.ThrowIfNull(alert);
@@ -242,6 +262,7 @@ public sealed class AlertRouter
     /// Emits one summary alert for each category whose group window has ended with more than one alert in it (section 8.2: one grouped
     /// alert, not a stream). Call it on a timer.
     /// </summary>
+    /// <returns>One result per summary alert emitted.</returns>
     public IReadOnlyList<AlertRouteResult> FlushGroups()
     {
         DateTimeOffset now = _time.GetUtcNow();
@@ -258,12 +279,15 @@ public sealed class AlertRouter
     }
 
     /// <summary>An owner or role acknowledged the alert. Returns false when no such alert was waiting.</summary>
+    /// <param name="fingerprint">The fingerprint of the alert being acknowledged.</param>
+    /// <returns>True when a pending alert with that fingerprint was removed.</returns>
     public bool Acknowledge(string fingerprint) => _pending.Remove(fingerprint);
 
     /// <summary>
     /// Moves every critical alert that has waited past the escalation window to the next role in its chain (section 16.1). The caller
     /// sends the deliveries and journals each escalation. An alert at the end of its chain stays pending and is not escalated again.
     /// </summary>
+    /// <returns>One escalation per alert moved to the next role.</returns>
     public IReadOnlyList<AlertEscalation> Escalate()
     {
         DateTimeOffset now = _time.GetUtcNow();
@@ -290,6 +314,9 @@ public sealed class AlertRouter
     }
 
     /// <summary>Tells the router how a send went, so the channel's breaker can open or close.</summary>
+    /// <param name="delivery">The delivery that was sent.</param>
+    /// <param name="failed">True when the send failed.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="delivery"/> is null.</exception>
     public void RecordResult(AlertDelivery delivery, bool failed)
     {
         ArgumentNullException.ThrowIfNull(delivery);
@@ -300,6 +327,8 @@ public sealed class AlertRouter
     }
 
     /// <summary>Frees a half-open trial whose send never completed (the caller cancelled). It is not counted as a failure.</summary>
+    /// <param name="delivery">The delivery whose send did not complete.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="delivery"/> is null.</exception>
     public void ReleaseResult(AlertDelivery delivery)
     {
         ArgumentNullException.ThrowIfNull(delivery);
@@ -310,6 +339,8 @@ public sealed class AlertRouter
     }
 
     /// <summary>The breaker state of a channel. A channel never used reads as closed.</summary>
+    /// <param name="channel">The channel.</param>
+    /// <returns>The channel's breaker state.</returns>
     public BreakerState BreakerStateOf(AlertChannelKind channel) =>
         _breakers.TryGetValue(channel, out CircuitBreaker? breaker) ? breaker.State : BreakerState.Closed;
 
@@ -500,6 +531,9 @@ public sealed class AlertDispatcher
     private readonly AlertRouter _router;
 
     /// <summary>Creates a dispatcher over the given channels.</summary>
+    /// <param name="router">The router whose results are recorded.</param>
+    /// <param name="channels">The channels to send through.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="router"/> or <paramref name="channels"/> is null.</exception>
     public AlertDispatcher(AlertRouter router, IEnumerable<IAlertChannel> channels)
     {
         ArgumentNullException.ThrowIfNull(router);
@@ -509,6 +543,11 @@ public sealed class AlertDispatcher
     }
 
     /// <summary>Sends each delivery once and returns the outcomes in order.</summary>
+    /// <param name="deliveries">The deliveries to send.</param>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>Each delivery with its send outcome, in order.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="deliveries"/> is null.</exception>
+    /// <exception cref="OperationCanceledException">Thrown when the caller cancels.</exception>
     public async ValueTask<IReadOnlyList<(AlertDelivery Delivery, AlertSendOutcome Outcome)>> DispatchAsync(
         IEnumerable<AlertDelivery> deliveries, CancellationToken cancellationToken)
     {

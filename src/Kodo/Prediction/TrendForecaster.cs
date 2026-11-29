@@ -13,6 +13,15 @@ public static class TrendForecaster
     private const double _highConfidenceSpread = 0.5;
     private const double _mediumConfidenceSpread = 1.5;
 
+    /// <summary>Fits the trend and works out when the series reaches the threshold.</summary>
+    /// <param name="samples">The samples, oldest first.</param>
+    /// <param name="threshold">The threshold to reach.</param>
+    /// <param name="direction">Whether the threshold is approached from below or above.</param>
+    /// <param name="options">The trend settings.</param>
+    /// <param name="now">The current time, used for the window and staleness checks.</param>
+    /// <returns>The forecast. Unknown, with a cause, when there is not enough usable data.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="samples"/> or <paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A setting in <paramref name="options"/> is out of range.</exception>
     public static TrendForecast Forecast(
         IReadOnlyList<TrendSample> samples,
         double threshold,

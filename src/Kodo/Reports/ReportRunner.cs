@@ -7,9 +7,16 @@ namespace Cdax.Kodo.Reports;
 /// <summary>What happened to one sink during a run.</summary>
 public enum ReportSinkOutcome
 {
+    /// <summary>The sink accepted the report.</summary>
     Accepted,
+
+    /// <summary>The sink declined the report.</summary>
     Rejected,
+
+    /// <summary>The sink threw an exception.</summary>
     Failed,
+
+    /// <summary>The sink did not finish within the sink timeout.</summary>
     TimedOut,
 }
 
@@ -30,6 +37,8 @@ public enum ReportRunOutcome
 }
 
 /// <summary>Result for one sink.</summary>
+/// <param name="SinkId">The sink's id, or a fixed placeholder when the id is not valid.</param>
+/// <param name="Outcome">What happened.</param>
 public sealed record ReportSinkResult(string SinkId, ReportSinkOutcome Outcome);
 
 /// <summary>Result for one slot.</summary>
@@ -143,6 +152,11 @@ public sealed class ReportRunner
     /// Builds and delivers every report that is due now, within the catch-up bounds. Never throws for a problem in the inputs, a
     /// sink or the journal. It throws <see cref="OperationCanceledException"/> only when <paramref name="cancellationToken"/> is cancelled.
     /// </summary>
+    /// <param name="definition">The report to run.</param>
+    /// <param name="state">The saved schedule state.</param>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>What was done in this call.</returns>
+    /// <exception cref="OperationCanceledException">Thrown only when <paramref name="cancellationToken"/> is cancelled.</exception>
     public async Task<ReportRunBatch> RunDueAsync(ReportDefinition definition, ReportScheduleState state, CancellationToken cancellationToken)
     {
         if (definition is null || state is null)

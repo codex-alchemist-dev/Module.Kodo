@@ -10,6 +10,12 @@ public sealed class Bulkhead : IDisposable
     private readonly SemaphoreSlim _slots;
     private readonly TimeProvider _timeProvider;
 
+    /// <summary>Creates a pool with the given number of slots.</summary>
+    /// <param name="pool">The pool name, such as <c>local</c>, <c>db</c>, <c>external</c> or <c>slow</c>.</param>
+    /// <param name="maxConcurrency">The number of probes that may run at once. At least 1.</param>
+    /// <param name="timeProvider">The clock for probe timeouts, or null for the system clock.</param>
+    /// <exception cref="ArgumentException"><paramref name="pool"/> is null, empty or white space.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxConcurrency"/> is less than 1.</exception>
     public Bulkhead(string pool, int maxConcurrency, TimeProvider? timeProvider = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(pool);
@@ -24,6 +30,7 @@ public sealed class Bulkhead : IDisposable
     /// <summary>The pool name from doc 46 section 7.3: <c>local</c>, <c>db</c>, <c>external</c> or <c>slow</c>.</summary>
     public string Pool { get; }
 
+    /// <summary>The number of slots in the pool.</summary>
     public int MaxConcurrency { get; }
 
     /// <summary>Releases the pool's semaphore. Call it only after every probe in the pool has finished.</summary>
@@ -37,6 +44,13 @@ public sealed class Bulkhead : IDisposable
     /// an exception becomes red with cause <c>probe_exception</c>, and a timeout becomes unknown with cause
     /// <c>timeout</c>. Only the caller's own cancellation is thrown, because that is a shutdown, not a probe result.
     /// </summary>
+    /// <param name="probe">The probe to run. It receives the budget token.</param>
+    /// <param name="timeout">The hard timeout. Must be greater than zero.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The probe's result, <c>bulkhead_full</c> when no slot is free, or <c>timeout</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="probe"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="timeout"/> is zero or negative.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancelled <paramref name="cancellationToken"/>.</exception>
     public async Task<ProbeResult> RunAsync(
         Func<CancellationToken, Task<ProbeResult>> probe,
         TimeSpan timeout,

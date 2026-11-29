@@ -3,9 +3,16 @@ namespace Cdax.Kodo.Probes;
 /// <summary>The status a probe reports. Unknown never counts as green (doc 46 section 9).</summary>
 public enum ProbeStatus
 {
+    /// <summary>The target is healthy.</summary>
     Green,
+
+    /// <summary>The target is past its warning threshold.</summary>
     Amber,
+
+    /// <summary>The target has failed or is past its high threshold.</summary>
     Red,
+
+    /// <summary>The state could not be determined. Never counts as green.</summary>
     Unknown,
 }
 
@@ -68,14 +75,25 @@ public static class ProbeCauses
 /// One probe observation. <see cref="Cause"/> explains a non-green status; <see cref="Error"/> carries
 /// the exception behind a <c>probe_exception</c> so the record is never silent about what failed.
 /// </summary>
+/// <param name="Status">The status the probe reports.</param>
+/// <param name="Cause">The cause code for a non-green status, or null.</param>
+/// <param name="Error">The exception behind the result, or null.</param>
 public sealed record ProbeResult(ProbeStatus Status, string? Cause = null, Exception? Error = null)
 {
+    /// <summary>The probe result for a healthy target.</summary>
     public static ProbeResult Green() => new(ProbeStatus.Green);
 
+    /// <summary>The probe result for a target past its warning threshold.</summary>
+    /// <param name="cause">The cause code.</param>
     public static ProbeResult Amber(string cause) => new(ProbeStatus.Amber, cause);
 
+    /// <summary>The probe result for a failed target.</summary>
+    /// <param name="cause">The cause code.</param>
+    /// <param name="error">The exception behind the failure, or null.</param>
     public static ProbeResult Red(string cause, Exception? error = null) => new(ProbeStatus.Red, cause, error);
 
+    /// <summary>The probe result for a state that could not be determined.</summary>
+    /// <param name="cause">The cause code.</param>
     public static ProbeResult Unknown(string cause) => new(ProbeStatus.Unknown, cause);
 
     /// <summary>The probe result for an open breaker: unknown with cause <c>breaker_open</c>.</summary>
@@ -85,12 +103,14 @@ public sealed record ProbeResult(ProbeStatus Status, string? Cause = null, Excep
     public static ProbeResult Timeout() => Unknown(ProbeCauses.Timeout);
 
     /// <summary>The probe result for a thrown exception: red with cause <c>probe_exception</c>.</summary>
+    /// <param name="error">The exception the probe delegate threw.</param>
     public static ProbeResult FromException(Exception error) => Red(ProbeCauses.ProbeException, error);
 
     /// <summary>The probe result for a module with no health contract: unknown with cause <c>contract_missing</c>.</summary>
     public static ProbeResult ContractMissing() => Unknown(ProbeCauses.ContractMissing);
 
     /// <summary>The probe result for a broken health contract: unknown with cause <c>contract_error</c>, never green.</summary>
+    /// <param name="error">The exception the contract threw, or the problem found.</param>
     public static ProbeResult ContractError(Exception error) => new(ProbeStatus.Unknown, ProbeCauses.ContractError, error);
 
     /// <summary>True when the result says the target failed (red, or a timeout). Breakers count these.</summary>

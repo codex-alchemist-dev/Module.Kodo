@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace Cdax.Kodo.Journal;
 
-/// <summary>Result of <see cref="JournalChain.Verify"/>. <see cref="FirstBrokenIndex"/> is null when the chain is intact.</summary>
+/// <summary>Result of <c>JournalChain.Verify</c>. <see cref="FirstBrokenIndex"/> is null when the chain is intact.</summary>
 public sealed record JournalVerification(int? FirstBrokenIndex)
 {
     /// <summary>True when every record links to its predecessor and its hash matches its bytes.</summary>

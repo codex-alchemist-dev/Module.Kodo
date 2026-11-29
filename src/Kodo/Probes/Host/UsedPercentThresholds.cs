@@ -6,6 +6,10 @@ namespace Cdax.Kodo.Probes.Host;
 /// </summary>
 public sealed record UsedPercentThresholds
 {
+    /// <summary>Creates the thresholds. Throws when the values are not in order.</summary>
+    /// <param name="warn">The used percent at which the probe turns amber.</param>
+    /// <param name="high">The used percent at which the probe turns red.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the values do not satisfy 0 &lt; warn &lt; high &lt;= 100.</exception>
     public UsedPercentThresholds(double warn, double high)
     {
         if (!(warn > 0 && warn < high && high <= 100))
