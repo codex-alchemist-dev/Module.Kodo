@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Cdax.Kodo.Contracts/Cdax.Kodo.Contracts.csproj" />
     <Project Path="src/Kodo/Kodo.csproj" />
     <Project Path="src/Kodo.Testing/Kodo.Testing.csproj" />
   </Folder>

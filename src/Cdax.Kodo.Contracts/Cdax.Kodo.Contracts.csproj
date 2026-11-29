@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IncludeNet12)' == 'true'">net10.0;net11.0;net12.0</TargetFrameworks>
+    <RootNamespace>Cdax.Kodo</RootNamespace>
+    <!-- Shared Kodo types with no runtime: wire DTOs (Contracts), the journal record and chain codec (Journal), and the anchor
+         records and Merkle proofs (Anchoring). Hosts that only read or describe Kodo reference this project, never the Kodo runtime. -->
+  </PropertyGroup>
+</Project>
