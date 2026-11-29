@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>Source-generated JSON for standby records: camelCase, compact, nulls written, unknown members rejected.</summary>
 [JsonSourceGenerationOptions(

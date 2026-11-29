@@ -1,6 +1,6 @@
-using Kodo.Probes.Self;
+using Cdax.Kodo.Probes.Self;
 
-namespace Kodo.Tests.Probes.Self;
+namespace Cdax.Kodo.Tests.Probes.Self;
 
 /// <summary>A scriptable <see cref="IKodoSelfReadings"/>. Each read can be replaced by a test with a value or a throw.</summary>
 internal sealed class FakeKodoSelfReadings : IKodoSelfReadings

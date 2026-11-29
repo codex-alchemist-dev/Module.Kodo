@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>
 /// Timings for the standby controller. Every value is PROPOSED (doc 46 section 7.9). The primary stops at its lease expiry and the

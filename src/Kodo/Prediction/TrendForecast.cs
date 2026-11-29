@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>What a forecast concluded.</summary>
 public enum ForecastOutcome

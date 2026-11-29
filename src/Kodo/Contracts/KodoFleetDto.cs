@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// The Fleet view's snapshot (doc 46 section 14.2 item 7): the status of every server the viewer's client knows, in one

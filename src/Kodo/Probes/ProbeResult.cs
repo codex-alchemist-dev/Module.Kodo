@@ -1,4 +1,4 @@
-namespace Kodo.Probes;
+namespace Cdax.Kodo.Probes;
 
 /// <summary>The status a probe reports. Unknown never counts as green (doc 46 section 9).</summary>
 public enum ProbeStatus

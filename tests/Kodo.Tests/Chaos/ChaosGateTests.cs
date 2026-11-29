@@ -1,10 +1,10 @@
-using Kodo.Chaos;
-using Kodo.Evaluator;
-using Kodo.Incidents;
-using Kodo.Tests.Incidents;
-using Kodo.Tests.Responder;
+using Cdax.Kodo.Chaos;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Tests.Incidents;
+using Cdax.Kodo.Tests.Responder;
 
-namespace Kodo.Tests.Chaos;
+namespace Cdax.Kodo.Tests.Chaos;
 
 public sealed class ChaosGateTests
 {

@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// The status snapshot the read API returns and the <c>kodo</c> stream sends on subscribe (doc 46 sections 12.2 and 15). The

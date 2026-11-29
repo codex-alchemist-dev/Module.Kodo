@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>
 /// Canonical JSON for the signed runtime records, and parsing of the envelopes that carry them. The canonical bytes of a

@@ -1,4 +1,4 @@
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>Proof that the leaf at <see cref="LeafIndex"/> is in a tree of <see cref="TreeSize"/> leaves.</summary>
 public sealed record MerkleInclusionProof(long LeafIndex, long TreeSize, IReadOnlyList<byte[]> Path);

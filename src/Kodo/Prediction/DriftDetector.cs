@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>Where a series sits against its learned baseline.</summary>
 public enum DriftState

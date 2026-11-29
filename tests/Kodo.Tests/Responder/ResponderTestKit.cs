@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
-using Kodo.Evaluator;
-using Kodo.Responder;
-using Kodo.Runtime;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Responder;
+using Cdax.Kodo.Runtime;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Responder;
+namespace Cdax.Kodo.Tests.Responder;
 
 /// <summary>Fakes and fixtures for the responder tests. The signing key is generated at run time.</summary>
 internal static class ResponderTestKit

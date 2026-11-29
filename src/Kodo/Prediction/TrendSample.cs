@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>One observation of a numeric series: a time and a value.</summary>
 public readonly record struct TrendSample(DateTimeOffset At, double Value);

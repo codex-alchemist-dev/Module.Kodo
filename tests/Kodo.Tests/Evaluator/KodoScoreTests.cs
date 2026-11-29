@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Tests.Evaluator;
+namespace Cdax.Kodo.Tests.Evaluator;
 
 /// <summary>
 /// The 0 to 100 score: weighted mean and the caps of doc 46 section 12.2.

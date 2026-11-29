@@ -1,4 +1,4 @@
-namespace Kodo.Evaluator;
+namespace Cdax.Kodo.Evaluator;
 
 /// <summary>
 /// Kodo's health state (doc 46 section 8.1). <see cref="Frozen"/> is incident mode: the underlying

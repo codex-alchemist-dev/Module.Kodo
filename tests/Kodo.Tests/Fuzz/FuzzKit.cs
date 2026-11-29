@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
-namespace Kodo.Tests.Fuzz;
+namespace Cdax.Kodo.Tests.Fuzz;
 
 /// <summary>
 /// Seeded input generators and the fuzz loop shared by the Kodo fuzz, property and mutation tests (doc 46 section 17.4). Every

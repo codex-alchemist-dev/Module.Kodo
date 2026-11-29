@@ -1,7 +1,7 @@
-using Kodo.Probes;
-using Kodo.Probes.Host;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Probes.Host;
 
-namespace Kodo.Tests.Probes.Host;
+namespace Cdax.Kodo.Tests.Probes.Host;
 
 public sealed class DiskFreeProbeTests
 {

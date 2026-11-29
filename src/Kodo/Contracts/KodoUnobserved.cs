@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// The budget that decides <c>unobserved</c> (doc 46 section 8.3). It is measured on the client's own clock, from the time the

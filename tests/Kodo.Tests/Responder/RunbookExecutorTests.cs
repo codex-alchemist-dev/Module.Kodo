@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Responder;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Tests.Responder;
+namespace Cdax.Kodo.Tests.Responder;
 
 public sealed class RunbookExecutorTests
 {
@@ -324,7 +324,7 @@ public sealed class RunbookExecutorTests
         h.ApproveAll();
         RunbookRunState state = (await h.Executor().StartAsync(ResponderTestKit.Start(), CancellationToken.None)).State!;
 
-        Kodo.Export.KodoWebhookEnvelope envelope = RunbookWebhook.Finished(state);
+        Cdax.Kodo.Export.KodoWebhookEnvelope envelope = RunbookWebhook.Finished(state);
 
         Assert.Equal("kodo.runbook.finished", envelope.EventType);
         string body = System.Text.Encoding.UTF8.GetString(envelope.Body);

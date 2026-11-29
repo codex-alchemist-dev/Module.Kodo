@@ -1,4 +1,4 @@
-namespace Kodo.Settings;
+namespace Cdax.Kodo.Settings;
 
 /// <summary>
 /// The Kodo settings catalogue (doc 46 section 20). Keys, defaults and floors come from the doc.

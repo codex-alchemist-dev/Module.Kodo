@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Host;
+namespace Cdax.Kodo.Probes.Host;
 
 /// <summary>
 /// Warning and hard offsets for the clock. Amber when the absolute offset is at or past <see cref="Warn"/>, red

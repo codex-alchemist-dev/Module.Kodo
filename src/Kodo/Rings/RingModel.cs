@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>The staged rings of a release (doc 46 section 16.6), in rollout order.</summary>
 public enum ReleaseRing

@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Journal;
+using Cdax.Kodo.Journal;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>The evidence an incident snapshots (doc 46 section 16.3 item 3), in the order the manifest lists it.</summary>
 public enum EvidenceKind

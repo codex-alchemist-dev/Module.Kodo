@@ -1,4 +1,4 @@
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>What happened to one delivery attempt.</summary>
 public enum KodoWebhookOutcome

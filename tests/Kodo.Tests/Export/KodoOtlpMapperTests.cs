@@ -1,15 +1,15 @@
-using Kodo.Contracts;
-using Kodo.Export;
-using Kodo.Probes;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Tests.Export;
+namespace Cdax.Kodo.Tests.Export;
 
 public sealed class KodoOtlpMapperTests
 {
     [Fact]
     public void GaugeNamesAreTheDottedCatalogueNames()
     {
-        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Kodo.Evaluator.KodoState.Healthy));
+        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Cdax.Kodo.Evaluator.KodoState.Healthy));
 
         Assert.Equal(KodoMetricNames.All, gauges.Select(gauge => gauge.Name));
     }
@@ -17,7 +17,7 @@ public sealed class KodoOtlpMapperTests
     [Fact]
     public void EveryPointCarriesTheSnapshotTimeInUnixNanoseconds()
     {
-        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Kodo.Evaluator.KodoState.Healthy));
+        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Cdax.Kodo.Evaluator.KodoState.Healthy));
 
         long expected = KodoExportTestData.Now.ToUnixTimeMilliseconds() * 1_000_000;
         Assert.All(gauges.SelectMany(gauge => gauge.DataPoints), point => Assert.Equal(expected, point.TimeUnixNano));
@@ -28,7 +28,7 @@ public sealed class KodoOtlpMapperTests
     {
         IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(
             KodoExportTestData.Snapshot(
-                Kodo.Evaluator.KodoState.Degraded,
+                Cdax.Kodo.Evaluator.KodoState.Degraded,
                 components: KodoExportTestData.Component("host.disk.free", ProbeStatus.Amber)));
 
         KodoOtlpGauge probes = gauges.Single(gauge => gauge.Name == KodoMetricNames.ProbeStatus);
@@ -41,7 +41,7 @@ public sealed class KodoOtlpMapperTests
     [Fact]
     public void StateAttributeIsKeyedStateAndOnlyOneSeriesIsActive()
     {
-        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Kodo.Evaluator.KodoState.Recovering));
+        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Cdax.Kodo.Evaluator.KodoState.Recovering));
 
         KodoOtlpGauge state = gauges.Single(gauge => gauge.Name == KodoMetricNames.State);
 
@@ -60,7 +60,7 @@ public sealed class KodoOtlpMapperTests
     [Fact]
     public void ScoreHasNoAttributes()
     {
-        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Kodo.Evaluator.KodoState.Healthy, score: 77));
+        IReadOnlyList<KodoOtlpGauge> gauges = KodoOtlpMapper.Map(KodoExportTestData.Snapshot(Cdax.Kodo.Evaluator.KodoState.Healthy, score: 77));
 
         KodoOtlpDataPoint point = Assert.Single(gauges.Single(gauge => gauge.Name == KodoMetricNames.Score).DataPoints);
 

@@ -1,4 +1,4 @@
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>Cause strings of the scheduled self-checks (doc 46 section 17.2, PROPOSED names).</summary>
 public static class SelfCheckCauses

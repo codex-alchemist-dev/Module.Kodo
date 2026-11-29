@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>
 /// The record of one automatic halt (doc 46 section 16.6), shaped for the journal and the audit log. It holds identifiers and numbers

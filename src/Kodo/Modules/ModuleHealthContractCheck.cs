@@ -1,10 +1,10 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Modules;
+namespace Cdax.Kodo.Modules;
 
 /// <summary>
 /// The checks a module's contract test runs (doc 46 section 10.3, first slice). Pure: it returns the violations
-/// and does not assert, so the xUnit base class in <c>Kodo.Testing</c> and plain tests can both use it.
+/// and does not assert, so the xUnit base class in <c>Cdax.Kodo.Testing</c> and plain tests can both use it.
 /// </summary>
 public static class ModuleHealthContractCheck
 {

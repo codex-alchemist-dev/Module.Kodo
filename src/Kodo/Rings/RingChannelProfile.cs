@@ -1,4 +1,4 @@
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>
 /// How one channel runs its rings (doc 46 section 16.6): the halt thresholds, the probation a ring must stay live and healthy before the

@@ -1,4 +1,4 @@
-namespace Kodo.Probes;
+namespace Cdax.Kodo.Probes;
 
 /// <summary>
 /// A bounded pool for probes (doc 46 section 7.3). A probe that cannot get a slot right away is not queued:

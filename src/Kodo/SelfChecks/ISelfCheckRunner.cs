@@ -1,4 +1,4 @@
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>What a runner is told about the run.</summary>
 /// <param name="DefinitionId">The definition being run.</param>

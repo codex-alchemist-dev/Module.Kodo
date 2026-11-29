@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Host;
+namespace Cdax.Kodo.Probes.Host;
 
 /// <summary>Used and total bytes on one volume.</summary>
 public readonly record struct DiskReading(long FreeBytes, long TotalBytes);

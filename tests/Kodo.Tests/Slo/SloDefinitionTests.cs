@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Slo;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Slo;
 
-namespace Kodo.Tests.Slo;
+namespace Cdax.Kodo.Tests.Slo;
 
 public sealed class SloDefinitionTests
 {

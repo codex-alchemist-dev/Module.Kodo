@@ -1,4 +1,4 @@
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>
 /// An external place that keeps anchors outside the journal operator's control (doc 46 section 6.5). Concrete sinks

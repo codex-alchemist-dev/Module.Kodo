@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// The file seam for the sentinel (doc 46 sections 6.2 and 6.3). The real store is OS-specific; the sentinel logic only sees

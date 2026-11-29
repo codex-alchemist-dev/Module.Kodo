@@ -1,4 +1,4 @@
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>
 /// What an injector is asked to do. It names the audit digest of the allowing decision, so a fault cannot be started without one.

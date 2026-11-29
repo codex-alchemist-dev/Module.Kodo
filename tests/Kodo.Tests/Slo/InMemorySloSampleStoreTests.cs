@@ -1,6 +1,6 @@
-using Kodo.Slo;
+using Cdax.Kodo.Slo;
 
-namespace Kodo.Tests.Slo;
+namespace Cdax.Kodo.Tests.Slo;
 
 public sealed class InMemorySloSampleStoreTests
 {

@@ -1,4 +1,4 @@
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>How often a scheduled report is due (doc 46 section 16.7). Monthly is not built.</summary>
 public enum ReportCadence

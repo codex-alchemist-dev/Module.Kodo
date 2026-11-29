@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>Reads and writes <see cref="PredictionMemory"/> as UTF-8 JSON. Parsing never throws on bad input.</summary>
 public static class PredictionMemoryCodec

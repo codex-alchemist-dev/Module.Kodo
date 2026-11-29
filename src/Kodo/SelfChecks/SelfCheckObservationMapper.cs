@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>One self-check as the status view shows it.</summary>
 /// <param name="DefinitionId">The definition.</param>

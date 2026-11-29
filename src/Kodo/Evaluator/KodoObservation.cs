@@ -1,4 +1,4 @@
-namespace Kodo.Evaluator;
+namespace Cdax.Kodo.Evaluator;
 
 /// <summary>
 /// The state of the single recovery action, if any (doc 46 section 8.2). A verify step that still

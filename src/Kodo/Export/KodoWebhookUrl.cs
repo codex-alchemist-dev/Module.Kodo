@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>
 /// Webhook URLs are secrets (doc 46 section 15.3): the path and query often carry the token. This type is the only way a webhook URL

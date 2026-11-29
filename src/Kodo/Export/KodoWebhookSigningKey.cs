@@ -1,4 +1,4 @@
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>
 /// A webhook signing key: an id that travels in the <c>Kodo-Key-Id</c> header and the secret that signs with it (doc 46 section 15.3).

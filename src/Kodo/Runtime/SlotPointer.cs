@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>What the pointer signature covers: the slot it selects and the digest of that slot's signed manifest envelope.</summary>
 public sealed record SlotPointerBody(string SlotId, string ManifestSha256);

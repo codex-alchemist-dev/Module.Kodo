@@ -1,6 +1,6 @@
-using Kodo.Runtime;
+using Cdax.Kodo.Runtime;
 
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>
 /// Turns manifest bytes into a load decision (doc 46 section 11): strict decode, the structural rules, then the signature against

@@ -1,4 +1,4 @@
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// One Kodo journal record (doc 46 section 6.5). Its hash covers the previous record's hash

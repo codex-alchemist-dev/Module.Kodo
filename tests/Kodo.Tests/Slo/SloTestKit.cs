@@ -1,6 +1,6 @@
-using Kodo.Slo;
+using Cdax.Kodo.Slo;
 
-namespace Kodo.Tests.Slo;
+namespace Cdax.Kodo.Tests.Slo;
 
 /// <summary>Fixtures for the SLO tests. Time is a fixed instant on a slot boundary, so slot arithmetic is exact.</summary>
 internal static class SloTestKit

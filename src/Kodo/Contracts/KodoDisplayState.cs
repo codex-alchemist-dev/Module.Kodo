@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// What a client shows for Kodo (doc 46 section 8.1 and 8.3): the five server states plus the client-derived

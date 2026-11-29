@@ -1,14 +1,14 @@
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Responder;
-using Kodo.Runtime;
-using Kodo.Sentinel;
-using Kodo.Tests.Runtime;
-using Kodo.Tests.Sentinel;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Responder;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Sentinel;
+using Cdax.Kodo.Tests.Runtime;
+using Cdax.Kodo.Tests.Sentinel;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Fuzz;
+namespace Cdax.Kodo.Tests.Fuzz;
 
 /// <summary>
 /// Seeded property tests for the small state machines (doc 46 section 17.4): the client display derivation, the restart backoff, the

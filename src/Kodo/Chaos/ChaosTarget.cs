@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>What kind of thing a target identifier names, decided by its shape alone (doc 46 section 17.7).</summary>
 public enum ChaosTargetClass

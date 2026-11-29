@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>How one self-check run ended.</summary>
 public enum SelfCheckOutcome

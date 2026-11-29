@@ -1,6 +1,6 @@
-using Kodo.Reports;
+using Cdax.Kodo.Reports;
 
-namespace Kodo.Tests.Reports;
+namespace Cdax.Kodo.Tests.Reports;
 
 public sealed class ReportScheduleTests
 {

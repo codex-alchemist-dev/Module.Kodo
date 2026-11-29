@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>Where a run stands. The last four are final.</summary>
 public enum RunbookPhase

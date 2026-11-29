@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Incidents;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Incidents;
 
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>What the monitor needs to judge one running experiment.</summary>
 /// <param name="Experiment">The running experiment.</param>

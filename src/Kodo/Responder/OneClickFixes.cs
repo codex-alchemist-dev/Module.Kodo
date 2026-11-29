@@ -1,4 +1,4 @@
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>
 /// One safe fix: a runbook with one action step, a verify step and a dry-run preview (doc 46 section 16.2). The control is a name only;

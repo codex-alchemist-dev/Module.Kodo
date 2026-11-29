@@ -1,6 +1,6 @@
-using Kodo.Modules;
+using Cdax.Kodo.Modules;
 
-namespace Kodo.Tests.Modules;
+namespace Cdax.Kodo.Tests.Modules;
 
 public sealed class ModuleHealthContractCheckTests
 {

@@ -1,4 +1,4 @@
-namespace Kodo.Evaluator;
+namespace Cdax.Kodo.Evaluator;
 
 /// <summary>
 /// The Kodo categories that feed the 0 to 100 health score (doc 46 sections 9.1 and 12.2).

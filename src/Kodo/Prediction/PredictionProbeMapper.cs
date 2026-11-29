@@ -1,6 +1,6 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// Turns forecasts and drift assessments into <see cref="ProbeResult"/>. Learned signals raise amber at most and never

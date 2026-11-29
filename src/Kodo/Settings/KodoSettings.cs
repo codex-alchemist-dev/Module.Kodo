@@ -1,4 +1,4 @@
-namespace Kodo.Settings;
+namespace Cdax.Kodo.Settings;
 
 /// <summary>
 /// A complete set of Kodo settings: canonical text for every catalogue key. Build it with

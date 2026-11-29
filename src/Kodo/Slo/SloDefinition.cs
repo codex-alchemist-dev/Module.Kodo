@@ -1,6 +1,6 @@
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>How an SLO reads its samples (doc 46 section 12.3).</summary>
 public enum SloIndicatorKind

@@ -1,4 +1,4 @@
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>What happened to one sink during a publish.</summary>
 public enum AnchorSinkOutcome

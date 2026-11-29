@@ -1,4 +1,4 @@
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>
 /// Verifies Merkle proofs without the tree, following the iterative algorithms of RFC 9162 sections 2.1.3.2 and

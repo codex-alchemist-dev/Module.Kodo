@@ -1,6 +1,6 @@
-using Kodo.Journal;
+using Cdax.Kodo.Journal;
 
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>Result class of an anchor check. There is deliberately no "green when unsure".</summary>
 public enum AnchorVerdict

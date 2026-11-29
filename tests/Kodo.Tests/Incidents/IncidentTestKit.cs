@@ -1,9 +1,9 @@
-using Kodo.Incidents;
-using Kodo.Responder;
-using Kodo.Tests.Responder;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Responder;
+using Cdax.Kodo.Tests.Responder;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 /// <summary>Keeps incidents as JSON bytes, so every save and load goes through the codec like a real store would.</summary>
 internal sealed class MemoryIncidentStore : IIncidentStore

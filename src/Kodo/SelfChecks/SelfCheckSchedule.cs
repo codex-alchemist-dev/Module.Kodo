@@ -1,4 +1,4 @@
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>
 /// When a self-check is due (doc 46 section 17.2): a fixed interval counted from a UTC anchor. Daily, weekly, monthly and quarterly

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>
 /// A lease on the primary role (doc 46 section 7.6): who holds it, at which epoch, and until when. A pure record. Nothing in it is

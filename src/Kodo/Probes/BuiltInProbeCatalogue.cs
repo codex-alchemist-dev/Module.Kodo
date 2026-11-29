@@ -1,4 +1,4 @@
-namespace Kodo.Probes;
+namespace Cdax.Kodo.Probes;
 
 /// <summary>
 /// One row of the built-in probe catalogue (doc 46 section 9.1). Criticality, cadence and pool come from the doc table.

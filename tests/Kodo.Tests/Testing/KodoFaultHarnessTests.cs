@@ -1,8 +1,8 @@
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Testing;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Testing;
 
-namespace Kodo.Tests.Testing;
+namespace Cdax.Kodo.Tests.Testing;
 
 /// <summary>The fault harness drives the real evaluator, stream writer and restart backoff (doc 46 section 17.1).</summary>
 public sealed class KodoFaultHarnessTests

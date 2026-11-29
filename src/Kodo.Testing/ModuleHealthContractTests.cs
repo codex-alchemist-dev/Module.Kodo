@@ -1,7 +1,7 @@
-using Kodo.Modules;
+using Cdax.Kodo.Modules;
 using Xunit;
 
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>
 /// The contract test base a module's test project inherits (doc 46 section 10.3, first slice). It runs the

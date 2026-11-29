@@ -1,4 +1,4 @@
-namespace Kodo.Settings;
+namespace Cdax.Kodo.Settings;
 
 /// <summary>A problem with one operator-supplied setting.</summary>
 /// <param name="Key">The setting key the problem is about.</param>

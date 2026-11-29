@@ -1,6 +1,6 @@
-using Kodo.Settings;
+using Cdax.Kodo.Settings;
 
-namespace Kodo.Tests.Settings;
+namespace Cdax.Kodo.Tests.Settings;
 
 public sealed class KodoSettingsTests
 {

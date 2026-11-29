@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>The last slot verification the sentinel ran, for the status file.</summary>
 /// <param name="Slot">The slot the check was about, or null when the pointer named no slot.</param>

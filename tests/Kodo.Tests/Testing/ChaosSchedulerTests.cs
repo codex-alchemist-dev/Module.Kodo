@@ -1,7 +1,7 @@
-using Kodo.Testing;
+using Cdax.Kodo.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Testing;
+namespace Cdax.Kodo.Tests.Testing;
 
 internal sealed class FakeGate(bool authorized = true, bool incident = false) : IChaosGate
 {

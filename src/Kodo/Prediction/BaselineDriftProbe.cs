@@ -1,6 +1,6 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// A probe-shaped wrapper around one series' baseline and drift. <c>Observe</c> takes a value (time from the supplied

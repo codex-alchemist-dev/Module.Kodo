@@ -1,6 +1,6 @@
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>One validation finding: a stable cause and the manifest field it concerns.</summary>
 public sealed record ModuleManifestProblem(string Cause, string Field);

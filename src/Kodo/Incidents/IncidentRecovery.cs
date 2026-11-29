@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Responder;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>
 /// Maps an incident cause to the runbooks that help (doc 46 section 16.3 item 5). It reuses the Responder's <see cref="OneClickFixes"/>

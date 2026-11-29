@@ -1,4 +1,4 @@
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>
 /// Chaos gate settings (doc 46 sections 17.3 and 17.7). Off by default. The limits may be tightened by the operator but never loosened

@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>
 /// Layout rules a manifest must meet before its signature is even considered. They keep the canonical form unique

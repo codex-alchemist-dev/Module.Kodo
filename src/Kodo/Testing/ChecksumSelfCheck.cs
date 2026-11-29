@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>
 /// Read-only access to the files a checksum scan covers. The server supplies the real one over <c>kodo-data</c> and

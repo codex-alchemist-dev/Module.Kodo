@@ -1,4 +1,4 @@
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>
 /// Incident mode settings (doc 46 sections 16.3 and 20). Every default is the conservative one and is PROPOSED where the doc is silent

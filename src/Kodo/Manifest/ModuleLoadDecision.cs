@@ -1,4 +1,4 @@
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>The outcome of reading a module manifest (doc 46 section 11).</summary>
 public enum ModuleLoadOutcome

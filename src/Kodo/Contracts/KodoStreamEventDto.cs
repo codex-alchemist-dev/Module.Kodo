@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// The displayed state moved (doc 46 section 15.2, topic <c>status</c>).

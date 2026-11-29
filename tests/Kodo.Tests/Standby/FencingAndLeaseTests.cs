@@ -1,6 +1,6 @@
-using Kodo.Standby;
+using Cdax.Kodo.Standby;
 
-namespace Kodo.Tests.Standby;
+namespace Cdax.Kodo.Tests.Standby;
 
 public sealed class FencingAndLeaseTests
 {

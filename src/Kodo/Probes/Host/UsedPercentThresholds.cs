@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Host;
+namespace Cdax.Kodo.Probes.Host;
 
 /// <summary>
 /// Warning and high thresholds for a used-percent reading. Amber at or past <see cref="Warn"/>, red at or past

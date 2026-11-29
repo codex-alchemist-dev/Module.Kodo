@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>The shapes a manifest field must have. A value that does not match is refused, never normalised.</summary>
 internal static partial class ModuleManifestPatterns

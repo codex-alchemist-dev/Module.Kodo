@@ -1,4 +1,4 @@
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>
 /// What a store holds for a run of slots. Sample counts are for the count-based (latency) indicator; slot counts are for the time-based

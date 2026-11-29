@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
-using Kodo.Manifest;
-using Kodo.Runtime;
-using Kodo.Tests.Runtime;
+using Cdax.Kodo.Manifest;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Tests.Runtime;
 
-namespace Kodo.Tests.Manifest;
+namespace Cdax.Kodo.Tests.Manifest;
 
 internal static class ManifestTestData
 {

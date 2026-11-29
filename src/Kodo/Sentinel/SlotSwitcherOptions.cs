@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// Options for the slot switcher. The probation window is the setting <c>kodo.integrity.probation_min</c> (doc 46 section 20),

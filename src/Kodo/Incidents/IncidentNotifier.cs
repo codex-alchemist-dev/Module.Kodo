@@ -1,6 +1,6 @@
-using Kodo.Responder;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>Which incident event a notification announces.</summary>
 public enum IncidentNotice

@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Export;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>The fault kinds of the signed catalogue (doc 46 section 17.3). The catalogue itself and the concrete faults are not built.</summary>
 public enum ChaosFault

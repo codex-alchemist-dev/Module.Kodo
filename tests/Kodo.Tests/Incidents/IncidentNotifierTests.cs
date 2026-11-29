@@ -1,7 +1,7 @@
-using Kodo.Incidents;
-using Kodo.Responder;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 public sealed class IncidentNotifierTests
 {

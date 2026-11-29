@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>
 /// Canonical serialisation of <see cref="AnchorRecord"/>: compact camelCase JSON, members in declaration order,

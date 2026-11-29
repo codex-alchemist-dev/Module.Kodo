@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>An SLO's standing. The order is least to most serious, with <see cref="NoData"/> first because it never reads as healthy.</summary>
 public enum SloHealth

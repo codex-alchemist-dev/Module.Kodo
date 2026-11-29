@@ -1,8 +1,8 @@
-using Kodo.Journal;
-using Kodo.Reports;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Reports;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Reports;
+namespace Cdax.Kodo.Tests.Reports;
 
 public sealed class ReportRunnerTests
 {

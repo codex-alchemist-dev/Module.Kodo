@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Contracts;
-using Kodo.Export;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Tests.Export;
+namespace Cdax.Kodo.Tests.Export;
 
 public sealed class KodoWebhookSignerTests
 {

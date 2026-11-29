@@ -1,4 +1,4 @@
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>
 /// A bounded history of results (doc 46 section 17.6): the newest <see cref="CapacityPerCheck"/> results for each definition, and at most

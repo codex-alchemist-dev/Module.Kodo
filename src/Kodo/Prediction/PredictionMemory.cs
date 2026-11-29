@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// The saved state of one predictor, so it survives a restart (doc 46 13.2: models are stored so they can be replayed).

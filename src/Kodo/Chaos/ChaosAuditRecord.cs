@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>
 /// The auditable record of a gate decision (doc 46 section 17.7). Identifiers, codes, times and a digest only. A value that is not an

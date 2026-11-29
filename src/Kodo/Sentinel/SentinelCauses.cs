@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// The cause codes the sentinel reports (doc 46 7.8). Each is a stable string, so the status JSON and the journal can be

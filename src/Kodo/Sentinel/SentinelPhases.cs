@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// The sentinel's own phases, written as strings so the status JSON keeps a stable shape (doc 46 7.8). These are not

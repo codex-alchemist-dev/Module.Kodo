@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Tests.Testing;
+namespace Cdax.Kodo.Tests.Testing;
 
 /// <summary>Seeded property tests for the state machine (doc 46 section 17.4). No test waits on wall time.</summary>
 public sealed class EvaluatorPropertyTests

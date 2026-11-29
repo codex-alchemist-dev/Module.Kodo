@@ -1,9 +1,9 @@
 using System.Text;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Reports;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Reports;
 
-namespace Kodo.Tests.Reports;
+namespace Cdax.Kodo.Tests.Reports;
 
 public sealed class HealthReportBuilderTests
 {

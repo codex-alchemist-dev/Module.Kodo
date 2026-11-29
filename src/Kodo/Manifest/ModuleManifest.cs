@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>The module's own dependency declaration (doc 46 section 10.1). Missing lists mean none.</summary>
 /// <param name="Hard">Module ids whose red readiness makes this module not ready.</param>

@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>The verdict on one destination. <paramref name="RedactedUrl"/> is the only form of the URL a caller may log.</summary>
 /// <param name="Allowed">True when the destination may be called.</param>

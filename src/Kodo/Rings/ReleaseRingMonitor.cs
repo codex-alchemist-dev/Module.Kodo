@@ -1,4 +1,4 @@
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>The result of checking one live ring.</summary>
 /// <param name="Evaluation">The evaluation.</param>

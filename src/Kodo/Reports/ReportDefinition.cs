@@ -1,6 +1,6 @@
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>A scheduled report (doc 46 section 16.7): an identifier and when it is due. What goes into it is fixed by the builder.</summary>
 public sealed class ReportDefinition

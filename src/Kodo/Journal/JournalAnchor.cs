@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// Where a spill file continues the chain (doc 46 section 7.5). A spill that starts here holds no record before

@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
-using Kodo.Runtime;
-using Kodo.Sentinel;
-using Kodo.Tests.Runtime;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Sentinel;
+using Cdax.Kodo.Tests.Runtime;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Sentinel;
+namespace Cdax.Kodo.Tests.Sentinel;
 
 /// <summary>
 /// Fake file store for the sentinel. Every write and journal or status call goes into one shared log, so tests can assert order.

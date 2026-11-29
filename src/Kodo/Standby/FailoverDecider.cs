@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>What the failover decision says.</summary>
 public enum FailoverAction

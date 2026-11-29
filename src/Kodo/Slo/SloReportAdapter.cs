@@ -1,6 +1,6 @@
-using Kodo.Reports;
+using Cdax.Kodo.Reports;
 
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>
 /// Turns SLO statuses into the report builder's existing <see cref="ReportSlo"/> input (doc 46 sections 12.3 and 16.7). Both figures are

@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Evaluator;
-using Kodo.Export;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>
 /// The runbook engine (doc 46 section 16.2): a deterministic state machine that starts a signed runbook, runs its steps one at a time,

@@ -1,8 +1,8 @@
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Responder;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>A state the system entered during the report period.</summary>
 public sealed record ReportStateChange(DateTimeOffset At, KodoState State);

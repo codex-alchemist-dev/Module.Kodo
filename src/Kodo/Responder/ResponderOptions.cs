@@ -1,4 +1,4 @@
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>A daily quiet window in UTC minutes since midnight. It may wrap past midnight. Critical alerts are never quieted.</summary>
 /// <param name="StartMinuteUtc">First quiet minute, 0 to 1439.</param>

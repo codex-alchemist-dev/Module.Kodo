@@ -1,6 +1,6 @@
-using Kodo.Anchoring;
+using Cdax.Kodo.Anchoring;
 
-namespace Kodo.Tests.Anchoring;
+namespace Cdax.Kodo.Tests.Anchoring;
 
 public sealed class MerkleTreeTests
 {

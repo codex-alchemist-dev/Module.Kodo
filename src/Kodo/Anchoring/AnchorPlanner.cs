@@ -1,4 +1,4 @@
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>Why the planner decided to anchor, or that it did not.</summary>
 public enum AnchorPlanReason

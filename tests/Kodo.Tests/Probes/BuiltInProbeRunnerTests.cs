@@ -1,11 +1,11 @@
-using Kodo.Probes;
-using Kodo.Probes.Host;
-using Kodo.Probes.Self;
-using Kodo.Tests.Probes.Host;
-using Kodo.Tests.Probes.Self;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Probes.Host;
+using Cdax.Kodo.Probes.Self;
+using Cdax.Kodo.Tests.Probes.Host;
+using Cdax.Kodo.Tests.Probes.Self;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Probes;
+namespace Cdax.Kodo.Tests.Probes;
 
 /// <summary>
 /// Built-in probes run through the probe runtime (doc 46 section 7). A hung read is cancelled by its timeout and reported

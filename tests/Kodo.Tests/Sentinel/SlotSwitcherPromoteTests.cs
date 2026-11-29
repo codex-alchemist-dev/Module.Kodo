@@ -1,9 +1,9 @@
 using System.Text;
-using Kodo.Runtime;
-using Kodo.Sentinel;
-using Kodo.Tests.Runtime;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Sentinel;
+using Cdax.Kodo.Tests.Runtime;
 
-namespace Kodo.Tests.Sentinel;
+namespace Cdax.Kodo.Tests.Sentinel;
 
 public sealed class SlotSwitcherPromoteTests
 {

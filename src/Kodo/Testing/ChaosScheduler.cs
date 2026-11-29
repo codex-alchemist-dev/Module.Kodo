@@ -1,4 +1,4 @@
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>
 /// Chooses when to run a chaos experiment and which (doc 46 section 17.3). Pure logic: a seeded random source, an injected clock,

@@ -1,4 +1,4 @@
-namespace Kodo.Settings;
+namespace Cdax.Kodo.Settings;
 
 /// <summary>The shape of a setting value. Values are stored as canonical text and parsed strictly.</summary>
 public enum KodoSettingType

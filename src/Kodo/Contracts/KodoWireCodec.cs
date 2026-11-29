@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// Reads and writes the Kodo snapshot and stream events as UTF-8 JSON through the source-generated

@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Tests.Evaluator;
+namespace Cdax.Kodo.Tests.Evaluator;
 
 /// <summary>
 /// Hysteresis, flap detection, incident freezing and settings floors (doc 46 sections 8.1, 8.2 and 20).

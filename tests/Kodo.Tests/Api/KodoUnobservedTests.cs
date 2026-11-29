@@ -1,8 +1,8 @@
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Tests.Api;
+namespace Cdax.Kodo.Tests.Api;
 
 /// <summary>
 /// The <c>unobserved</c> derivation (doc 46 section 8.3). Each boundary is checked at exactly the budget (still observed) and one

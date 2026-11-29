@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>
 /// Domain-separated hashing for the journal Merkle tree (doc 46 section 6.5.1). Leaf = SHA-256(0x00 || data),

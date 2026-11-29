@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>What decoding found: a manifest, or a stable cause from <see cref="ModuleManifestCauses"/>.</summary>
 public sealed record ModuleManifestDecoding(ModuleManifest? Manifest, string? Cause);

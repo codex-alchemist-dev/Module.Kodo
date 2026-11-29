@@ -1,7 +1,7 @@
-using Kodo.Modules;
-using Kodo.Probes;
+using Cdax.Kodo.Modules;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Tests.Modules;
+namespace Cdax.Kodo.Tests.Modules;
 
 public sealed class ModuleHealthGateTests
 {

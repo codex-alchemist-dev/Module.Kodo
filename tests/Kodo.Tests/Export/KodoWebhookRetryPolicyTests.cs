@@ -1,8 +1,8 @@
-using Kodo.Contracts;
-using Kodo.Export;
-using static Kodo.Tests.Export.KodoExportTestData;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Export;
+using static Cdax.Kodo.Tests.Export.KodoExportTestData;
 
-namespace Kodo.Tests.Export;
+namespace Cdax.Kodo.Tests.Export;
 
 public sealed class KodoWebhookRetryPolicyTests
 {

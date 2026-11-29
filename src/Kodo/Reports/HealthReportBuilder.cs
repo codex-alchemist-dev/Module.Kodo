@@ -1,11 +1,11 @@
 using System.Text.RegularExpressions;
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Export;
-using Kodo.Responder;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>
 /// Builds a <see cref="HealthReport"/> from Kodo's own data (doc 46 section 16.7). Pure and deterministic: the same inputs and the same

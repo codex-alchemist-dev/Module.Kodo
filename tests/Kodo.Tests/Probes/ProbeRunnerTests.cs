@@ -1,7 +1,7 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Probes;
+namespace Cdax.Kodo.Tests.Probes;
 
 public sealed class ProbeRunnerTests
 {

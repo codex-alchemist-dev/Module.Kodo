@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Export;
-using Kodo.Probes;
-using Kodo.Tests.Api;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Tests.Api;
 
-namespace Kodo.Tests.Export;
+namespace Cdax.Kodo.Tests.Export;
 
 /// <summary>Shared fixtures for the export tests. Keys are generated at run time, never written into the source.</summary>
 internal static class KodoExportTestData

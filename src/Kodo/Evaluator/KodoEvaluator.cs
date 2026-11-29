@@ -1,4 +1,4 @@
-namespace Kodo.Evaluator;
+namespace Cdax.Kodo.Evaluator;
 
 /// <summary>
 /// The pure state transition for Kodo (doc 46 section 8). It does no I/O and reads no clock: the caller

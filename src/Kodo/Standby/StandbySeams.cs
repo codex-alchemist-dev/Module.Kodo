@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>A witness's answer to a lease request.</summary>
 /// <param name="Granted">True when the witness granted the lease.</param>

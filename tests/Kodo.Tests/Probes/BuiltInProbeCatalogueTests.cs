@@ -1,9 +1,9 @@
-using Kodo.Probes;
-using Kodo.Probes.Host;
-using Kodo.Probes.Self;
-using Kodo.Tests.Probes.Host;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Probes.Host;
+using Cdax.Kodo.Probes.Self;
+using Cdax.Kodo.Tests.Probes.Host;
 
-namespace Kodo.Tests.Probes;
+namespace Cdax.Kodo.Tests.Probes;
 
 public sealed class BuiltInProbeCatalogueTests
 {

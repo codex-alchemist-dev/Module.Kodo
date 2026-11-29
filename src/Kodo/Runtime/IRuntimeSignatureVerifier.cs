@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>
 /// One signature algorithm for runtime records, behind an interface so the algorithm can change without touching the verifiers.

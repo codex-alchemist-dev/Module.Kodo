@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Self;
+namespace Cdax.Kodo.Probes.Self;
 
 /// <summary>
 /// <c>kodo.self.spill</c> (doc 46 sections 7.5 and 9.1), non-critical. The reading is the age of the oldest unsent spill

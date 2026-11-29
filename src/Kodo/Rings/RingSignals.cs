@@ -1,4 +1,4 @@
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>A module health contract failure seen on a cohort (doc 46 section 10).</summary>
 /// <param name="ModuleId">The module id, a component id.</param>
