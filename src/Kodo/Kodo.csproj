@@ -5,4 +5,7 @@
     <RootNamespace>Cdax.Kodo</RootNamespace>
     <!-- Standalone core: no reference to any host. Wire DTOs live under Cdax.Kodo.Contracts in this project. -->
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cdax.Kodo.Contracts\Cdax.Kodo.Contracts.csproj" />
+  </ItemGroup>
 </Project>
