@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
-using Kodo.Responder;
-using Kodo.Rings;
+using Cdax.Kodo.Responder;
+using Cdax.Kodo.Rings;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Rings;
+namespace Cdax.Kodo.Tests.Rings;
 
 public sealed class RingRolloutTests
 {

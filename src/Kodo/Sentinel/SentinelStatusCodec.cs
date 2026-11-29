@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// Source-generated JSON for the sentinel status file. Properties are written in declaration order, camelCase, with no

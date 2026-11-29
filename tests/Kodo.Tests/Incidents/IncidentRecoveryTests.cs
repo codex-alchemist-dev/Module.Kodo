@@ -1,9 +1,9 @@
-using Kodo.Evaluator;
-using Kodo.Incidents;
-using Kodo.Responder;
-using Kodo.Tests.Responder;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Responder;
+using Cdax.Kodo.Tests.Responder;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 public sealed class IncidentRecoveryTests
 {

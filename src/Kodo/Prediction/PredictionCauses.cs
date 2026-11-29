@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// Cause strings the predictor writes into <see cref="Kodo.Probes.ProbeResult.Cause"/> (doc 46 sections 13 and 13.6).

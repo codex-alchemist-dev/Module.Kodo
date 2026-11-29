@@ -1,4 +1,4 @@
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>Stable cause codes for a rejected manifest (doc 46 section 11.2). They are matched by tests, journals and the install report.</summary>
 public static class ModuleManifestCauses

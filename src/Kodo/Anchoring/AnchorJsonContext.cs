@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>Source-generated JSON for anchors: camelCase, compact, unknown members rejected.</summary>
 [JsonSourceGenerationOptions(

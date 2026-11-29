@@ -1,7 +1,7 @@
-using Kodo.Api;
-using Kodo.Contracts;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>One label on a metric point. The name is always one of <see cref="KodoMetricLabels.Allowed"/>.</summary>
 /// <param name="Name">The label name, in the Prometheus spelling.</param>

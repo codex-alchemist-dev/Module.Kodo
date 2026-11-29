@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// File names the sentinel uses outside the runtime pointer files (doc 46 sections 6.1 and 7.8). The manifest sits inside

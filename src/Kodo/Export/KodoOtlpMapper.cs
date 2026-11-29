@@ -1,7 +1,7 @@
-using Kodo.Api;
-using Kodo.Contracts;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>One attribute of an OTLP data point, with its OpenTelemetry key.</summary>
 /// <param name="Key">The attribute key, dotted as OpenTelemetry spells it.</param>

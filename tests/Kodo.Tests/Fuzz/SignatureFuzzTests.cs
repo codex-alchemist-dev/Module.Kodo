@@ -1,10 +1,10 @@
 using System.Text;
-using Kodo.Export;
-using Kodo.Runtime;
-using Kodo.Tests.Export;
-using Kodo.Tests.Runtime;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Tests.Export;
+using Cdax.Kodo.Tests.Runtime;
 
-namespace Kodo.Tests.Fuzz;
+namespace Cdax.Kodo.Tests.Fuzz;
 
 /// <summary>
 /// Fuzzing and mutation tests for the signature and hash checks (doc 46 sections 6.1, 6.3 and 15.3 and 17.4). Hostile input must

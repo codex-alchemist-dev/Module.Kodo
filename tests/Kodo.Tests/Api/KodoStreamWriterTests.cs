@@ -1,8 +1,8 @@
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Tests.Api;
+namespace Cdax.Kodo.Tests.Api;
 
 public sealed class KodoStreamWriterTests
 {

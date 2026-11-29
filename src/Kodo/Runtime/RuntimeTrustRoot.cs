@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>
 /// A public key pinned in the install trust root (doc 46 section 6.1). <see cref="PublicKey"/> is the DER SubjectPublicKeyInfo,

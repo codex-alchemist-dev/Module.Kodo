@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// One displayed-state change in the state history (doc 46 sections 7.10 and 15.1). Carries the journal sequence, the time and the

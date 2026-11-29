@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>The outcome of verifying the pointer file against the manifest envelope it names.</summary>
 public enum SlotPointerStatus

@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// The outcome of checking one pointer and the slot it names. A check passes only when <see cref="Cause"/> is null. The

@@ -1,7 +1,7 @@
 using System.Text;
-using Kodo.Manifest;
+using Cdax.Kodo.Manifest;
 
-namespace Kodo.Tests.Manifest;
+namespace Cdax.Kodo.Tests.Manifest;
 
 public sealed class ModuleManifestCodecTests
 {

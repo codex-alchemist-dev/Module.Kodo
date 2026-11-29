@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Tests.Evaluator;
+namespace Cdax.Kodo.Tests.Evaluator;
 
 /// <summary>
 /// Table-driven checks of every row of the transition table (doc 46 section 8.2) and the state

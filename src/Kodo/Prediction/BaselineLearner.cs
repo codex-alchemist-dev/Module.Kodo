@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>The learned normal for one hour of the week. <see cref="WarmedUp"/> is false until enough weeks exist.</summary>
 public readonly record struct BaselineReading(bool WarmedUp, double Median, double Scale, int Weeks);

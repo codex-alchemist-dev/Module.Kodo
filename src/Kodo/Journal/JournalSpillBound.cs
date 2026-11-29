@@ -1,4 +1,4 @@
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// The size bound of the local spill file (doc 46 section 7.5), as pure decisions. At the bound the oldest records go and the newest

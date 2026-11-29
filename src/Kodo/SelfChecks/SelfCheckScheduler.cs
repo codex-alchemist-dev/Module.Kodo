@@ -1,4 +1,4 @@
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>The saved state between runs: the last due instant handled for each definition.</summary>
 public sealed record SelfCheckScheduleState(IReadOnlyDictionary<string, DateTimeOffset> LastHandled)

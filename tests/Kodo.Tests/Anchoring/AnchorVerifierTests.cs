@@ -1,8 +1,8 @@
-using Kodo.Anchoring;
-using Kodo.Journal;
-using Kodo.Tests.Journal;
+using Cdax.Kodo.Anchoring;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Tests.Journal;
 
-namespace Kodo.Tests.Anchoring;
+namespace Cdax.Kodo.Tests.Anchoring;
 
 public sealed class AnchorVerifierTests
 {

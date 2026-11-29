@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Responder;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>What opens an incident.</summary>
 /// <param name="Trigger">The trigger. Manual needs the enter control and an approval; the automatic four need neither (they only tighten).</param>

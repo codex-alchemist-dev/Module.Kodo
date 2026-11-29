@@ -1,4 +1,4 @@
-namespace Kodo.Probes;
+namespace Cdax.Kodo.Probes;
 
 /// <summary>
 /// Runs one probe through its breaker and its pool (doc 46 section 7). It always returns a <see cref="ProbeResult"/>:

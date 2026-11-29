@@ -1,8 +1,8 @@
 using System.Text;
-using Kodo.Probes;
-using Kodo.Testing;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Testing;
 
-namespace Kodo.Tests.Testing;
+namespace Cdax.Kodo.Tests.Testing;
 
 internal sealed class FakeFileSource : ISelfCheckFileSource
 {

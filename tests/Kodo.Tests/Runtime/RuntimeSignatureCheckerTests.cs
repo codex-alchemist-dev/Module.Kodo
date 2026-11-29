@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Runtime;
+using Cdax.Kodo.Runtime;
 
-namespace Kodo.Tests.Runtime;
+namespace Cdax.Kodo.Tests.Runtime;
 
 public sealed class RuntimeSignatureCheckerTests
 {

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// Source-generated JSON metadata for the Kodo status contracts. Options match the other contract contexts: camelCase,

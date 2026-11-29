@@ -1,6 +1,6 @@
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>
 /// An in-memory <see cref="ISloSampleStore"/> for tests and for a host that does not need to survive a restart. Bounded in series

@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>What a signature check found. Only <see cref="Valid"/> lets a record through.</summary>
 public enum RuntimeSignatureStatus

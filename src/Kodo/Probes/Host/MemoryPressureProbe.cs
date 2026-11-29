@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Host;
+namespace Cdax.Kodo.Probes.Host;
 
 /// <summary>
 /// <c>host.memory.pressure</c> (doc 46 section 9.1), non-critical. Compares used physical memory with the thresholds.

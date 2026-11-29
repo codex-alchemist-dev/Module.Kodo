@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>What happened to a Kodo process started for probation.</summary>
 public enum KodoRunKind

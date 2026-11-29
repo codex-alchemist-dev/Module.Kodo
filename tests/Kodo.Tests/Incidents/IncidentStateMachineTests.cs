@@ -1,6 +1,6 @@
-using Kodo.Incidents;
+using Cdax.Kodo.Incidents;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 public sealed class IncidentStateMachineTests
 {

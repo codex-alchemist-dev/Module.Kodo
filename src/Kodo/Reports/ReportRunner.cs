@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Kodo.Export;
-using Kodo.Journal;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Journal;
 
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>What happened to one sink during a run.</summary>
 public enum ReportSinkOutcome

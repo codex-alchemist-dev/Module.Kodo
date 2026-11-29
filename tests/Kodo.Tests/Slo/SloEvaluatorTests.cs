@@ -1,9 +1,9 @@
-using Kodo.Evaluator;
-using Kodo.Reports;
-using Kodo.Slo;
-using Kodo.Tests.Reports;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Reports;
+using Cdax.Kodo.Slo;
+using Cdax.Kodo.Tests.Reports;
 
-namespace Kodo.Tests.Slo;
+namespace Cdax.Kodo.Tests.Slo;
 
 public sealed class SloEvaluatorTests
 {

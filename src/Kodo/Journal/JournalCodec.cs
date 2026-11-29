@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// Canonical byte encoding of a journal record's own fields (everything except the two hashes).

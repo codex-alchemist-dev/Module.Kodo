@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>Which way a series moves towards its threshold.</summary>
 public enum ThresholdDirection

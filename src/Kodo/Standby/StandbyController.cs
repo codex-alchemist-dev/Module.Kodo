@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>Stable outcome codes for <see cref="StandbyTickResult"/>. Standby "stay" outcomes use <see cref="FailoverReasons"/>.</summary>
 public static class StandbyOutcomes

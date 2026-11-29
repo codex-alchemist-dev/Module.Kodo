@@ -1,7 +1,7 @@
-using Kodo.Contracts;
-using Kodo.Evaluator;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Api;
+namespace Cdax.Kodo.Api;
 
 /// <summary>
 /// Numbers the events of one <c>kodo</c> stream (doc 46 section 15.2). Every delta (a state change or a heartbeat) takes the next

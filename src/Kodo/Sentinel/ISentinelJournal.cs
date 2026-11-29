@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>One sentinel event for the Kodo journal. The journal encodes and chains it; the sentinel only names it.</summary>
 /// <param name="At">When the event happened, in UTC.</param>

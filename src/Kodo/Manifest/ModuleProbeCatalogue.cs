@@ -1,4 +1,4 @@
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>
 /// The probe ids a module may list (doc 46 section 11). The caller builds it from the catalogue file of the signed package, after that

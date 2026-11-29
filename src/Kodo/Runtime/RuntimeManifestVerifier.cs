@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>
 /// Verifies a signed slot manifest and the slot's files (doc 46 section 6.1). Pure: the caller reads the bytes and passes them in.

@@ -1,4 +1,4 @@
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>The resilience report (doc 46 section 17.3). It describes the sandbox, not production.</summary>
 /// <param name="Score">0 to 100, or null when no experiment ran.</param>

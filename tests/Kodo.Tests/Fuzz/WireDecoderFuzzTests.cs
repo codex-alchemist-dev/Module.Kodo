@@ -1,17 +1,17 @@
 using System.Text;
 using System.Text.Json;
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Incidents;
-using Kodo.Prediction;
-using Kodo.Probes;
-using Kodo.Runtime;
-using Kodo.Tests.Export;
-using Kodo.Tests.Incidents;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Prediction;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Tests.Export;
+using Cdax.Kodo.Tests.Incidents;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Fuzz;
+namespace Cdax.Kodo.Tests.Fuzz;
 
 /// <summary>
 /// Seeded fuzzing of the JSON decoders (doc 46 section 17.4). A decoder may reject input only with its documented exception (or a

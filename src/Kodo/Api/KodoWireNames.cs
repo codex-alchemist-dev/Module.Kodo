@@ -1,8 +1,8 @@
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Probes;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Api;
+namespace Cdax.Kodo.Api;
 
 /// <summary>
 /// The wire strings of the read API and the <c>kodo</c> stream (doc 46 sections 8.1, 9 and 15). The wire never carries

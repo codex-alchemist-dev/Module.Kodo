@@ -1,4 +1,4 @@
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>
 /// Computes SLO status from a sample store (doc 46 section 12.3). Pure: no clock (the caller passes <c>now</c>), no I/O, no throw for

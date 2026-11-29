@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>
 /// The webhook event types of doc 46 section 15.3. They keep the <c>kodo.</c> prefix, unlike the stream's event types (section 15.6).

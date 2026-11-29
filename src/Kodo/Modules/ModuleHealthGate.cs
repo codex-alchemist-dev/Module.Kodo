@@ -1,6 +1,6 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Modules;
+namespace Cdax.Kodo.Modules;
 
 /// <summary>
 /// The loader gate for the module health contract (doc 46 section 10). A module with no contract, a contract

@@ -1,7 +1,7 @@
-using Kodo.Probes;
-using Kodo.Probes.Self;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Probes.Self;
 
-namespace Kodo.Tests.Probes.Self;
+namespace Cdax.Kodo.Tests.Probes.Self;
 
 public sealed class JournalWritableProbeTests
 {

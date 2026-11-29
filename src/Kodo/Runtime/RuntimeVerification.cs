@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>The first stage that failed when a manifest was verified, or <see cref="Verified"/>.</summary>
 public enum RuntimeManifestStatus

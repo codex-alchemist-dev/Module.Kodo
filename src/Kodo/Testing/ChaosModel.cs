@@ -1,4 +1,4 @@
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>The experiment kinds of the chaos catalogue (doc 46 section 17.3).</summary>
 public enum ChaosFaultKind

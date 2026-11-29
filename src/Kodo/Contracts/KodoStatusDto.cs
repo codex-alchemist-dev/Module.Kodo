@@ -1,4 +1,4 @@
-namespace Kodo.Contracts;
+namespace Cdax.Kodo.Contracts;
 
 /// <summary>
 /// One Kodo status snapshot on the wire (doc 46, sections 8, 12 and 14). The server computes every field; clients render

@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
-using Kodo.Api;
-using Kodo.Contracts;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>
 /// Renders Kodo's metric families in the Prometheus text exposition format (doc 46 section 15.4). Pure: the caller serves the text

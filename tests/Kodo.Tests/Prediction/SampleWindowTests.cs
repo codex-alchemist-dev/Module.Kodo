@@ -1,6 +1,6 @@
-using Kodo.Prediction;
+using Cdax.Kodo.Prediction;
 
-namespace Kodo.Tests.Prediction;
+namespace Cdax.Kodo.Tests.Prediction;
 
 public sealed class SampleWindowTests
 {

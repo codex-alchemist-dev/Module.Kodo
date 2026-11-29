@@ -1,7 +1,7 @@
-using Kodo.Export;
-using Kodo.Responder;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>Where an incident stands (doc 46 section 16.3). The freeze holds in every phase except <see cref="Closed"/>.</summary>
 public enum IncidentPhase

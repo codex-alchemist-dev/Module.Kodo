@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>One file listed by a runtime manifest: its slot-relative path, SHA-256 (lowercase hex) and size in bytes.</summary>
 public sealed record RuntimeFileEntry(string Path, string Sha256, long Size);

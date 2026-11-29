@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Host;
+namespace Cdax.Kodo.Probes.Host;
 
 /// <summary>
 /// <c>host.clock.drift</c> (doc 46 section 9.1), critical past its hard limit. Reads the signed offset of the local

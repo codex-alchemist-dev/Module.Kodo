@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Kodo.Manifest;
+namespace Cdax.Kodo.Manifest;
 
 /// <summary>
 /// Source-generated JSON for the module manifest. Properties are written in declaration order, with no indentation, so one value

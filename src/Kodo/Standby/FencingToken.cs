@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>What a node says about a presented fencing token.</summary>
 public enum FencingVerdict

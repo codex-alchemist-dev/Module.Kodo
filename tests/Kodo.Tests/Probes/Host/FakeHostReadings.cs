@@ -1,6 +1,6 @@
-using Kodo.Probes.Host;
+using Cdax.Kodo.Probes.Host;
 
-namespace Kodo.Tests.Probes.Host;
+namespace Cdax.Kodo.Tests.Probes.Host;
 
 /// <summary>A scriptable <see cref="IHostReadings"/>. Each read can be replaced by a test with a value or a throw.</summary>
 internal sealed class FakeHostReadings : IHostReadings

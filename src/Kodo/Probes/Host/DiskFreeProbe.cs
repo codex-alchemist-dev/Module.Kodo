@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Host;
+namespace Cdax.Kodo.Probes.Host;
 
 /// <summary>
 /// <c>host.disk.free.&lt;volume&gt;</c> (doc 46 section 9.1). Reads one volume and compares its used percent with the

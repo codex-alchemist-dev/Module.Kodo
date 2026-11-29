@@ -1,11 +1,11 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Kodo.Contracts;
-using Kodo.Export;
-using Kodo.Tests.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Tests.Api;
 
-namespace Kodo.Tests.Fuzz;
+namespace Cdax.Kodo.Tests.Fuzz;
 
 /// <summary>
 /// Seeded fuzzing of the export planners (doc 46 sections 15.3 and 15.4): the Prometheus renderer, the OTLP mapper, the webhook

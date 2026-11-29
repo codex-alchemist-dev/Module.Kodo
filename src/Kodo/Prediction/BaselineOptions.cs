@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// Baseline and drift settings. Median and MAD over the trailing weeks per hour-of-week bucket, and a two-sided CUSUM

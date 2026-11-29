@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text;
-using Kodo.Runtime;
+using Cdax.Kodo.Runtime;
 
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>The result of <see cref="SlotSwitcher.PromoteAsync"/>.</summary>
 public enum PromotionOutcome

@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>The delay the sentinel waits before restarting Kodo, with the exit it answers and the restart total.</summary>
 /// <param name="Delay">How long to wait before the next start.</param>

@@ -1,9 +1,9 @@
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Journal;
-using Kodo.Probes;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Api;
+namespace Cdax.Kodo.Api;
 
 /// <summary>One component's reading as the probe runtime reports it, before it becomes a <see cref="KodoComponentDto"/>.</summary>
 /// <param name="Id">The probe or category id. Must be non-blank and unique within a snapshot.</param>

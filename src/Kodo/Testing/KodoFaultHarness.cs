@@ -1,9 +1,9 @@
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Sentinel;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Sentinel;
 
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>One evaluated sample of a fault run.</summary>
 /// <param name="Nominal">Time on the scenario timeline.</param>

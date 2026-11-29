@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// Robust linear trend forecaster (doc 46 section 13.2, choices in 13.6). It fits a Theil-Sen line (the median of all

@@ -1,9 +1,9 @@
-using Kodo.Evaluator;
-using Kodo.Probes;
-using Kodo.Responder;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Responder;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Responder;
+namespace Cdax.Kodo.Tests.Responder;
 
 public sealed class AlertRouterTests
 {
@@ -226,7 +226,7 @@ public sealed class AlertRouterTests
         (AlertRouter router, _) = Make();
         AlertDelivery web = router.Route(Alert(severity: AlertSeverity.Critical)).Deliveries.Single(d => d.Channel == AlertChannelKind.Webhook);
 
-        Kodo.Export.KodoWebhookEnvelope envelope = web.Payload.ToWebhookEnvelope();
+        Cdax.Kodo.Export.KodoWebhookEnvelope envelope = web.Payload.ToWebhookEnvelope();
 
         Assert.Equal("kodo.alert", envelope.EventType);
         Assert.Contains("\"rule\":\"disk_low\"", System.Text.Encoding.UTF8.GetString(envelope.Body));

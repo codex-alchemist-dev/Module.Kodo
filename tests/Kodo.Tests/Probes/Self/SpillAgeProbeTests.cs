@@ -1,8 +1,8 @@
-using Kodo.Probes;
-using Kodo.Probes.Self;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Probes.Self;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Probes.Self;
+namespace Cdax.Kodo.Tests.Probes.Self;
 
 public sealed class SpillAgeProbeTests
 {

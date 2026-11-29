@@ -1,6 +1,6 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// A probe-shaped wrapper around one series' trend forecast. Feed it values with <c>Record</c>, ask for the

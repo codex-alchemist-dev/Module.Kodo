@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// A bounded, ordered window of samples for one series. Memory never exceeds <see cref="TrendOptions.MaxSamples"/>:

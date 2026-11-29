@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Self;
+namespace Cdax.Kodo.Probes.Self;
 
 /// <summary>
 /// <c>kodo.self.journal_writable</c> (doc 46 section 9.1, added in package 5 as PROPOSED). Critical, 30 s cadence, local

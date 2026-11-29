@@ -1,6 +1,6 @@
-using Kodo.Journal;
+using Cdax.Kodo.Journal;
 
-namespace Kodo.Tests.Journal;
+namespace Cdax.Kodo.Tests.Journal;
 
 public sealed class JournalChainTests
 {

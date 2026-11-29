@@ -1,7 +1,7 @@
-using Kodo.Modules;
-using Kodo.Probes;
+using Cdax.Kodo.Modules;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Tests.Modules;
+namespace Cdax.Kodo.Tests.Modules;
 
 /// <summary>A health contract fake whose check is supplied by the test. The default check reports green.</summary>
 internal sealed class FakeModuleHealthProbe : IModuleHealthProbe

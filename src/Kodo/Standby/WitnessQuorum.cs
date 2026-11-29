@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>What one witness says about the primary.</summary>
 public enum WitnessAnswer

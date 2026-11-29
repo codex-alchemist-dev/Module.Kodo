@@ -1,4 +1,4 @@
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>
 /// The incident lifecycle table (doc 46 section 16.3). Pure: it only says which moves exist. Who may make a move (the enter and exit

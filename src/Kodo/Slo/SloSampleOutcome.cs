@@ -1,6 +1,6 @@
-using Kodo.Evaluator;
+using Cdax.Kodo.Evaluator;
 
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>
 /// What one sample says about a service (doc 46 section 12.3). <see cref="Unobserved"/> is its own value, not a kind of

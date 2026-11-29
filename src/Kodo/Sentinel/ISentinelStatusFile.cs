@@ -1,4 +1,4 @@
-namespace Kodo.Sentinel;
+namespace Cdax.Kodo.Sentinel;
 
 /// <summary>
 /// The loopback status seam (doc 46 sections 6.3 and 7.8). The sentinel replaces the whole status file on every change, so a

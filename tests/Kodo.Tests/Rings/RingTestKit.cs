@@ -1,6 +1,6 @@
-using Kodo.Rings;
+using Cdax.Kodo.Rings;
 
-namespace Kodo.Tests.Rings;
+namespace Cdax.Kodo.Tests.Rings;
 
 /// <summary>Fixtures for the ring tests.</summary>
 internal static class RingTestKit

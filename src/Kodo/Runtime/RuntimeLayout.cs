@@ -1,4 +1,4 @@
-namespace Kodo.Runtime;
+namespace Cdax.Kodo.Runtime;
 
 /// <summary>
 /// The fixed names of the runtime layout (doc 46 section 6.2). The pointer files live in the runtime root on both

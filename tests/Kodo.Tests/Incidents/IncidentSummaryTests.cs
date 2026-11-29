@@ -1,9 +1,9 @@
 using System.Text;
-using Kodo.Incidents;
-using Kodo.Journal;
-using Kodo.Responder;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 public sealed class IncidentSummaryTests
 {

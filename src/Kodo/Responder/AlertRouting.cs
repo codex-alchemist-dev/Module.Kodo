@@ -1,7 +1,7 @@
-using Kodo.Export;
-using Kodo.Probes;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>The identifiers-only body of one delivery (section 15.3). Push wake-ups carry nothing but the alert id.</summary>
 /// <param name="EventType">One of <see cref="KodoWebhookEvents.All"/>.</param>

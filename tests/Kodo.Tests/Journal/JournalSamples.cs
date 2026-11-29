@@ -1,6 +1,6 @@
-using Kodo.Journal;
+using Cdax.Kodo.Journal;
 
-namespace Kodo.Tests.Journal;
+namespace Cdax.Kodo.Tests.Journal;
 
 /// <summary>Deterministic chain builder for tests: the same seed always gives the same records.</summary>
 internal static class JournalSamples

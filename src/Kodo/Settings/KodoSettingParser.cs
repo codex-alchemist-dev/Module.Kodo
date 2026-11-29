@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kodo.Settings;
+namespace Cdax.Kodo.Settings;
 
 /// <summary>Strict parsing and canonical formatting of setting values. Pure; no I/O.</summary>
 internal static class KodoSettingParser

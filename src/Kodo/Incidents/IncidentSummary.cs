@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
-using Kodo.Journal;
-using Kodo.Responder;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>Where a timeline entry came from.</summary>
 public enum SummarySource

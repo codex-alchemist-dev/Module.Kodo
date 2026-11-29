@@ -1,4 +1,4 @@
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>The rule ids a halt reason names. Fixed, lowercase, identifier-shaped.</summary>
 public static class RingRuleIds

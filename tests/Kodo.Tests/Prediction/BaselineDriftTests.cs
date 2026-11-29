@@ -1,7 +1,7 @@
-using Kodo.Prediction;
-using Kodo.Probes;
+using Cdax.Kodo.Prediction;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Tests.Prediction;
+namespace Cdax.Kodo.Tests.Prediction;
 
 public sealed class BaselineDriftTests
 {

@@ -1,4 +1,4 @@
-namespace Kodo;
+namespace Cdax.Kodo;
 
 /// <summary>Marker type so tooling can locate the Kodo core assembly.</summary>
 public static class KodoAssembly

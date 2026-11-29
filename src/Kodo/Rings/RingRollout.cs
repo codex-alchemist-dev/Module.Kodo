@@ -1,4 +1,4 @@
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>Where one ring of a release stands.</summary>
 public enum RingStatus

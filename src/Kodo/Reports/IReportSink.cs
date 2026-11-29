@@ -1,6 +1,6 @@
-using Kodo.Journal;
+using Cdax.Kodo.Journal;
 
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>
 /// Where a finished report goes (doc 46 sections 16.1 and 16.7): in-client, email, webhook, a group chat post. Concrete sinks are not in this

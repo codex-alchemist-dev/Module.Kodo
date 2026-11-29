@@ -1,9 +1,9 @@
-using Kodo.Api;
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Probes;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Tests.Api;
+namespace Cdax.Kodo.Tests.Api;
 
 public sealed class KodoStatusSnapshotBuilderTests
 {

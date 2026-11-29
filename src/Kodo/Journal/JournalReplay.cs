@@ -1,4 +1,4 @@
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// Idempotent replay of journal records (doc 46 section 7.5): when Postgres returns, spilled records

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>The headers a signed webhook carries (doc 46 section 15.3).</summary>
 /// <param name="KeyId">The value of <c>Kodo-Key-Id</c>.</param>

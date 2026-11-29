@@ -1,8 +1,8 @@
-using Kodo.Evaluator;
-using Kodo.Responder;
-using Kodo.Runtime;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Responder;
+using Cdax.Kodo.Runtime;
 
-namespace Kodo.Tests.Responder;
+namespace Cdax.Kodo.Tests.Responder;
 
 public sealed class UnattendedRecoveryTests
 {

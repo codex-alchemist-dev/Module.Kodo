@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Probes;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>One scheduled self-check (doc 46 section 17.2). Its result is an ordinary probe result.</summary>
 public interface ISelfCheck

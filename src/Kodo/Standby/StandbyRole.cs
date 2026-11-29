@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>The role a node holds in a warm standby pair (doc 46 section 7.6).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<StandbyRole>))]

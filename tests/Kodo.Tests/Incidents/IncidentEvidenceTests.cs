@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Incidents;
-using Kodo.Tests.Responder;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Tests.Responder;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 internal sealed class FakeSource(EvidenceKind kind, params (string Name, string Text)[] parts) : IEvidenceSource
 {

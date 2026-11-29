@@ -1,4 +1,4 @@
-namespace Kodo.Slo;
+namespace Cdax.Kodo.Slo;
 
 /// <summary>How serious a burn alert is. Maps to the alert severities of the Responder; a warning burn also feeds the evaluator's SLO warning flag.</summary>
 public enum SloBurnSeverity

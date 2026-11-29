@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using Kodo.Journal;
-using Kodo.Tests.Journal;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Tests.Journal;
 
-namespace Kodo.Tests.Fuzz;
+namespace Cdax.Kodo.Tests.Fuzz;
 
 /// <summary>
 /// Fuzzing and mutation tests for the journal (doc 46 sections 6.5, 7.5 and 17.4): the canonical decoder, the spill reader, the hash

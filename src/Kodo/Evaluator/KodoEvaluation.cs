@@ -1,4 +1,4 @@
-namespace Kodo.Evaluator;
+namespace Cdax.Kodo.Evaluator;
 
 /// <summary>
 /// What the evaluator remembers between samples. The caller keeps it and passes it back on the next

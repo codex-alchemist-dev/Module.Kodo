@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Incidents;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Incidents;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 public sealed class IncidentFreezeTests
 {
@@ -10,7 +10,7 @@ public sealed class IncidentFreezeTests
     private static async Task<IncidentRecord> OpenAsync(IncidentHarness h)
     {
         h.Planner = new IncidentRecoveryPlanner(
-            Kodo.Tests.Responder.ResponderTestKit.Catalogue(),
+            Cdax.Kodo.Tests.Responder.ResponderTestKit.Catalogue(),
             new IncidentOptions { CauseRunbooks = new Dictionary<string, IReadOnlyList<string>> { ["host.disk.free"] = ["fix.disk_space"] } });
         return (await h.Controller().OpenAsync(IncidentHarness.AutoOpen(IncidentTrigger.CriticalProbeRed, "host.disk.free:data"), CancellationToken.None)).Incident!;
     }

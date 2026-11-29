@@ -1,10 +1,10 @@
-using Kodo.Contracts;
-using Kodo.Evaluator;
-using Kodo.Journal;
-using Kodo.Reports;
-using Kodo.Responder;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Journal;
+using Cdax.Kodo.Reports;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Tests.Reports;
+namespace Cdax.Kodo.Tests.Reports;
 
 /// <summary>Fixtures and fakes for the report tests.</summary>
 internal static class ReportTestKit

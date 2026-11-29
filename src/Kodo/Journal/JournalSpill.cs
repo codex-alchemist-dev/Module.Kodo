@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// Result of reading a spill file. <see cref="ValidLength"/> is the byte offset just past the last

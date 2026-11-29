@@ -1,7 +1,7 @@
-using Kodo.Evaluator;
-using Kodo.Incidents;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Incidents;
 
-namespace Kodo.Chaos;
+namespace Cdax.Kodo.Chaos;
 
 /// <summary>Stable refusal and abort codes (doc 46 section 17.7).</summary>
 public static class ChaosCauses

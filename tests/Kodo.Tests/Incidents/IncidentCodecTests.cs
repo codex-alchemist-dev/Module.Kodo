@@ -1,8 +1,8 @@
 using System.Text;
-using Kodo.Incidents;
-using Kodo.Responder;
+using Cdax.Kodo.Incidents;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Tests.Incidents;
+namespace Cdax.Kodo.Tests.Incidents;
 
 public sealed class IncidentCodecTests
 {
@@ -10,7 +10,7 @@ public sealed class IncidentCodecTests
     {
         IncidentHarness h = new();
         h.Planner = new IncidentRecoveryPlanner(
-            Kodo.Tests.Responder.ResponderTestKit.Catalogue(),
+            Cdax.Kodo.Tests.Responder.ResponderTestKit.Catalogue(),
             new IncidentOptions { CauseRunbooks = new Dictionary<string, IReadOnlyList<string>> { ["host.disk.free"] = ["fix.disk_space"] } });
         IncidentController controller = h.Controller();
         IncidentResult opened = await controller.OpenAsync(

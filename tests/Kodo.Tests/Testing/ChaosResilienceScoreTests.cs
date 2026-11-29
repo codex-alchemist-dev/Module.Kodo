@@ -1,6 +1,6 @@
-using Kodo.Testing;
+using Cdax.Kodo.Testing;
 
-namespace Kodo.Tests.Testing;
+namespace Cdax.Kodo.Tests.Testing;
 
 /// <summary>The resilience score (doc 46 section 17.3).</summary>
 public sealed class ChaosResilienceScoreTests

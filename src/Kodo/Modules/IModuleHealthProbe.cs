@@ -1,6 +1,6 @@
-using Kodo.Probes;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Modules;
+namespace Cdax.Kodo.Modules;
 
 /// <summary>
 /// The health part of a module's contract (doc 46 section 10, first slice; PROPOSED narrowing, see doc 46 section 10.5).

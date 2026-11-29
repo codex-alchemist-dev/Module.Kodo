@@ -1,4 +1,4 @@
-namespace Kodo.Testing;
+namespace Cdax.Kodo.Testing;
 
 /// <summary>The faults the harness can script (doc 46 section 17.1, PROPOSED subset, see 17.5).</summary>
 public enum FaultKind

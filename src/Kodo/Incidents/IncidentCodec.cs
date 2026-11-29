@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>
 /// Source-generated JSON for incident state, evidence manifests and summaries. camelCase, compact, enums as words, and unknown members

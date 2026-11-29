@@ -1,4 +1,4 @@
-namespace Kodo.Tests;
+namespace Cdax.Kodo.Tests;
 
 public sealed class ModuleIdTests
 {

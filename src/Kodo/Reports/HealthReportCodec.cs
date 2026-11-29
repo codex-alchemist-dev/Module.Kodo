@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Kodo.Reports;
+namespace Cdax.Kodo.Reports;
 
 /// <summary>
 /// Source-generated JSON for reports and their journal entries. camelCase, compact, and unknown members are rejected so a damaged

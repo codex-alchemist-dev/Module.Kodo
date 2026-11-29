@@ -1,6 +1,6 @@
-using Kodo.Export;
+using Cdax.Kodo.Export;
 
-namespace Kodo.SelfChecks;
+namespace Cdax.Kodo.SelfChecks;
 
 /// <summary>The scheduled self-checks of doc 46 section 17.2.</summary>
 public enum SelfCheckKind

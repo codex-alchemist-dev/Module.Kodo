@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Kodo.Export;
+namespace Cdax.Kodo.Export;
 
 /// <summary>
 /// The identifier shapes the export accepts (doc 46 sections 15.3 and 15.4). An id that does not match is refused, never escaped

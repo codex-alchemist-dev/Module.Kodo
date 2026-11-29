@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using Kodo.Export;
-using Kodo.Runtime;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Runtime;
 
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>The permission names of doc 46 section 14.5. The responder names a required control and nothing more; the role model (doc 48) decides who holds it.</summary>
 public static class KodoControls

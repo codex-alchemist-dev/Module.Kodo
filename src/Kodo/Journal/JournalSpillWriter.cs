@@ -1,4 +1,4 @@
-namespace Kodo.Journal;
+namespace Cdax.Kodo.Journal;
 
 /// <summary>
 /// Appends hash-chained records to the local spill file. Opening the writer verifies the existing

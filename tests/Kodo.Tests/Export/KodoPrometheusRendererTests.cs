@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
-using Kodo.Contracts;
-using Kodo.Export;
-using Kodo.Probes;
+using Cdax.Kodo.Contracts;
+using Cdax.Kodo.Export;
+using Cdax.Kodo.Probes;
 
-namespace Kodo.Tests.Export;
+namespace Cdax.Kodo.Tests.Export;
 
 public sealed class KodoPrometheusRendererTests
 {
@@ -12,7 +12,7 @@ public sealed class KodoPrometheusRendererTests
     {
         string text = KodoPrometheusRenderer.RenderSnapshot(
             KodoExportTestData.Snapshot(
-                Kodo.Evaluator.KodoState.Healthy,
+                Cdax.Kodo.Evaluator.KodoState.Healthy,
                 score: 100,
                 components: KodoExportTestData.Component("host.disk.free", ProbeStatus.Green)));
 
@@ -32,7 +32,7 @@ public sealed class KodoPrometheusRendererTests
     [Fact]
     public void EachFamilyHasOneHelpAndOneTypeLine()
     {
-        string text = KodoPrometheusRenderer.RenderSnapshot(KodoExportTestData.Snapshot(Kodo.Evaluator.KodoState.Healthy));
+        string text = KodoPrometheusRenderer.RenderSnapshot(KodoExportTestData.Snapshot(Cdax.Kodo.Evaluator.KodoState.Healthy));
 
         foreach (string name in KodoMetricNames.All.Select(KodoMetricNames.ToPrometheus))
         {
@@ -74,8 +74,8 @@ public sealed class KodoPrometheusRendererTests
     {
         string text = KodoPrometheusRenderer.RenderSnapshot(
             KodoExportTestData.Snapshot(
-                Kodo.Evaluator.KodoState.Failing,
-                Kodo.Evaluator.KodoState.Failing,
+                Cdax.Kodo.Evaluator.KodoState.Failing,
+                Cdax.Kodo.Evaluator.KodoState.Failing,
                 30,
                 KodoExportTestData.Component("host.disk.free", ProbeStatus.Red),
                 KodoExportTestData.Component("db.postgres.ping", ProbeStatus.Unknown)));

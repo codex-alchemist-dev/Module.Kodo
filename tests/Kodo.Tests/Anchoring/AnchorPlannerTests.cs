@@ -1,7 +1,7 @@
-using Kodo.Anchoring;
+using Cdax.Kodo.Anchoring;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Anchoring;
+namespace Cdax.Kodo.Tests.Anchoring;
 
 public sealed class AnchorPlannerTests
 {

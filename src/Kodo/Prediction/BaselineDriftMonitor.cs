@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>
 /// One series' baseline learner plus its drift detector. Each sample is first compared with the baseline learned from

@@ -1,4 +1,4 @@
-namespace Kodo.Anchoring;
+namespace Cdax.Kodo.Anchoring;
 
 /// <summary>
 /// Binary Merkle tree over journal record hashes, with the RFC 6962 shape: a tree of n leaves splits at the largest

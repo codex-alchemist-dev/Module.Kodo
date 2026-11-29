@@ -1,4 +1,4 @@
-namespace Kodo.Prediction;
+namespace Cdax.Kodo.Prediction;
 
 /// <summary>Small deterministic helpers for medians and percentiles. Callers pass finite values only.</summary>
 internal static class RobustStats

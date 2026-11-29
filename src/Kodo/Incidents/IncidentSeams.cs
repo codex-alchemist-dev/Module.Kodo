@@ -1,4 +1,4 @@
-namespace Kodo.Incidents;
+namespace Cdax.Kodo.Incidents;
 
 /// <summary>
 /// Persists incident state so a restart can continue (section 16.3 item 1). A save replaces the stored record only when its sequence is

@@ -1,4 +1,4 @@
-namespace Kodo.Probes.Self;
+namespace Cdax.Kodo.Probes.Self;
 
 /// <summary>
 /// The state of the local journal spill file (doc 46 section 7.5).

@@ -1,4 +1,4 @@
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>
 /// The only two recovery actions an operator may allow to run unattended (doc 46 sections 14.5, 16.5 and 20; owner decision). Isolate and

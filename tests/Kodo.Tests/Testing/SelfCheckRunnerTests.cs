@@ -1,9 +1,9 @@
-using Kodo.Evaluator;
-using Kodo.Probes;
-using Kodo.Testing;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Probes;
+using Cdax.Kodo.Testing;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Testing;
+namespace Cdax.Kodo.Tests.Testing;
 
 public sealed class SelfCheckRunnerTests
 {

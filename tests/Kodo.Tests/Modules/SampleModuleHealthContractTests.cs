@@ -1,6 +1,6 @@
-using Kodo.Testing;
+using Cdax.Kodo.Testing;
 
-namespace Kodo.Tests.Modules;
+namespace Cdax.Kodo.Tests.Modules;
 
 /// <summary>
 /// Proves the xUnit base class runs for a module that inherits it. A real module's test project does the same

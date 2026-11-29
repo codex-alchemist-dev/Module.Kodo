@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>
 /// One node's standby state: its role and the epoch facts it must keep across a restart. Also the payload of every standby journal

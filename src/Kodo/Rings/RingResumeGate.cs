@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using Kodo.Responder;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Rings;
+namespace Cdax.Kodo.Rings;
 
 /// <summary>What the person resuming a halted ring asks for. It carries the halt decision, so the approval is for exactly the signals that were shown.</summary>
 /// <param name="Decision">The halt decision being overridden.</param>

@@ -1,4 +1,4 @@
-namespace Kodo.Standby;
+namespace Cdax.Kodo.Standby;
 
 /// <summary>Whether a node must fence itself, and why.</summary>
 public sealed record SelfFenceDecision(bool Fence, string? Cause);

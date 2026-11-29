@@ -1,6 +1,6 @@
-using Kodo.Rings;
+using Cdax.Kodo.Rings;
 
-namespace Kodo.Tests.Rings;
+namespace Cdax.Kodo.Tests.Rings;
 
 public sealed class ReleaseRingAssignerTests
 {

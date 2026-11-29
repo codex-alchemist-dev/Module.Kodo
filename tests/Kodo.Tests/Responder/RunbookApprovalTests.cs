@@ -1,6 +1,6 @@
-using Kodo.Responder;
+using Cdax.Kodo.Responder;
 
-namespace Kodo.Tests.Responder;
+namespace Cdax.Kodo.Tests.Responder;
 
 public sealed class RunbookApprovalTests
 {
@@ -157,7 +157,7 @@ public sealed class RunbookApprovalTests
         Harness h = new(d, new RunbookOptions { AutoRunbookIds = new HashSet<string> { "demo.fix" } });
 
         RunbookRunState state = (await h.Executor().StartAsync(
-            ResponderTestKit.Start(state: Kodo.Evaluator.KodoState.Healthy, definition: d), CancellationToken.None)).State!;
+            ResponderTestKit.Start(state: Cdax.Kodo.Evaluator.KodoState.Healthy, definition: d), CancellationToken.None)).State!;
 
         Assert.Equal(RunbookPhase.AwaitingApproval, state.Phase);
         Assert.Contains(h.Runner.Calls, c => c.StepId == "do_a");

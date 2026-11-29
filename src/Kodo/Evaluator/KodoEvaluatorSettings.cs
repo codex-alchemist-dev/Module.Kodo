@@ -1,4 +1,4 @@
-namespace Kodo.Evaluator;
+namespace Cdax.Kodo.Evaluator;
 
 /// <summary>
 /// The evaluator's settings (doc 46 section 20). Values are operator settings with safe defaults and

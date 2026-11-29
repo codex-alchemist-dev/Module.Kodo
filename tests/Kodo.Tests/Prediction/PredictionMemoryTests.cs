@@ -1,9 +1,9 @@
 using System.Text;
-using Kodo.Prediction;
-using Kodo.Probes;
+using Cdax.Kodo.Prediction;
+using Cdax.Kodo.Probes;
 using Microsoft.Extensions.Time.Testing;
 
-namespace Kodo.Tests.Prediction;
+namespace Cdax.Kodo.Tests.Prediction;
 
 public sealed class PredictionMemoryTests
 {

@@ -1,8 +1,8 @@
-using Kodo.Api;
-using Kodo.Evaluator;
-using Kodo.Export;
+using Cdax.Kodo.Api;
+using Cdax.Kodo.Evaluator;
+using Cdax.Kodo.Export;
 
-namespace Kodo.Responder;
+namespace Cdax.Kodo.Responder;
 
 /// <summary>Alert severity. It orders: <see cref="Critical"/> is the highest.</summary>
 public enum AlertSeverity

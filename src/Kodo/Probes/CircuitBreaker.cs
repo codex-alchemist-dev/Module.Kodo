@@ -1,4 +1,4 @@
-namespace Kodo.Probes;
+namespace Cdax.Kodo.Probes;
 
 /// <summary>The three breaker states from doc 46 section 7.4.</summary>
 public enum BreakerState
