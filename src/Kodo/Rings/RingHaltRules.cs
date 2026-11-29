@@ -3,25 +3,53 @@ namespace Cdax.Kodo.Rings;
 /// <summary>The rule ids a halt reason names. Fixed, lowercase, identifier-shaped.</summary>
 public static class RingRuleIds
 {
+    /// <summary>The crash rate rule.</summary>
     public const string CrashRate = "ring.crash_rate";
+
+    /// <summary>The error-code rate rule.</summary>
     public const string ErrorCodeRate = "ring.error_code_rate";
+
+    /// <summary>The stream failure rate rule.</summary>
     public const string StreamFailureRate = "ring.stream_failure_rate";
+
+    /// <summary>The critical module contract rule.</summary>
     public const string ModuleContract = "ring.module_contract";
+
+    /// <summary>The critical probe rule.</summary>
     public const string CriticalProbeRed = "ring.critical_probe_red";
+
+    /// <summary>The SLO burn rule.</summary>
     public const string SloBurn = "ring.slo_burn";
+
+    /// <summary>The self-test rule.</summary>
     public const string SelfTest = "ring.self_test";
 }
 
 /// <summary>The codes explaining why a check could not call a ring healthy. Fixed strings, never free text.</summary>
 public static class RingInsufficientCodes
 {
+    /// <summary>The signals are not well formed.</summary>
     public const string InvalidSignals = "invalid_signals";
+
+    /// <summary>The observation window is shorter than the required window.</summary>
     public const string WindowShort = "window_short";
+
+    /// <summary>The cohort has fewer devices than required.</summary>
     public const string TooFewDevices = "too_few_devices";
+
+    /// <summary>The cohort has fewer sessions or stream attempts than required.</summary>
     public const string TooFewSessions = "too_few_sessions";
+
+    /// <summary>There is no baseline to compare with.</summary>
     public const string BaselineMissing = "baseline_missing";
+
+    /// <summary>The baseline has fewer devices, sessions or stream attempts than required.</summary>
     public const string BaselineTooSmall = "baseline_too_small";
+
+    /// <summary>The ring is not live.</summary>
     public const string RingNotLive = "ring_not_live";
+
+    /// <summary>The window starts before the ring went live.</summary>
     public const string WindowPredatesLive = "window_predates_live";
 }
 
@@ -107,6 +135,7 @@ public sealed record RingHaltOptions
     public static RingHaltOptions Floors { get; } = new();
 
     /// <summary>Checks every value against the floors. A looser or nonsensical value throws, so a setting cannot loosen the rules.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A value is outside its allowed range or looser than its floor.</exception>
     public void Validate()
     {
         RingHaltOptions floor = Floors;
@@ -158,6 +187,9 @@ public sealed class RingHaltEvaluator
     private readonly RingHaltOptions _options;
 
     /// <summary>Creates the evaluator. The options are validated against the floors.</summary>
+    /// <param name="options">The halt thresholds.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A value is outside its allowed range or looser than its floor.</exception>
     public RingHaltEvaluator(RingHaltOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -166,6 +198,10 @@ public sealed class RingHaltEvaluator
     }
 
     /// <summary>Evaluates a cohort. <paramref name="baseline"/> may be null when none exists yet.</summary>
+    /// <param name="cohort">The cohort's signals.</param>
+    /// <param name="baseline">The baseline signals, or null when none exists yet.</param>
+    /// <returns>The verdict with its reasons.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="cohort"/> is null.</exception>
     public RingEvaluation Evaluate(CohortSignals cohort, CohortSignals? baseline)
     {
         ArgumentNullException.ThrowIfNull(cohort);

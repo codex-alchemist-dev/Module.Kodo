@@ -22,39 +22,81 @@ public enum SelfCheckOutcome
 }
 
 /// <summary>The traffic light of one result.</summary>
+/// <summary>The traffic light of one result: green, amber or red.</summary>
 public enum SelfCheckStatus
 {
+    /// <summary>The check passed.</summary>
     Green,
+
+    /// <summary>The check did not reach a verdict.</summary>
     Amber,
+
+    /// <summary>The check found a problem.</summary>
     Red,
 }
 
 /// <summary>Stable cause codes (doc 46 section 17.6). Runners may add their own, in the same shape.</summary>
 public static class SelfCheckCauses
 {
+    /// <summary>The check passed.</summary>
     public const string Ok = "ok";
+
+    /// <summary>A checksum did not match.</summary>
     public const string Mismatch = "checksum_mismatch";
+
+    /// <summary>A restore failed.</summary>
     public const string RestoreFailed = "restore_failed";
+
+    /// <summary>The schema version does not match.</summary>
     public const string SchemaVersionMismatch = "schema_version_mismatch";
+
+    /// <summary>The group chat integrity check failed.</summary>
     public const string GroupChatIntegrityFailed = "group_chat_integrity_failed";
+
+    /// <summary>The vault index check failed.</summary>
     public const string VaultIndexFailed = "vault_index_failed";
+
+    /// <summary>A bundle could not be used.</summary>
     public const string BundleUnusable = "bundle_unusable";
+
+    /// <summary>A drill failed.</summary>
     public const string DrillFailed = "drill_failed";
+
+    /// <summary>No runner is configured for the check.</summary>
     public const string NoRunner = "no_runner";
+
+    /// <summary>A precondition of the check is missing.</summary>
     public const string PreconditionMissing = "precondition_missing";
+
+    /// <summary>The check looked at nothing.</summary>
     public const string NothingChecked = "nothing_checked";
+
+    /// <summary>The check did not finish in time.</summary>
     public const string Timeout = "timeout";
+
+    /// <summary>The runner threw.</summary>
     public const string RunnerException = "runner_exception";
+
+    /// <summary>The cause was not a valid code.</summary>
     public const string InvalidCause = "invalid_cause";
+
+    /// <summary>The check has never run.</summary>
     public const string NeverRun = "never_run";
+
+    /// <summary>The result is stale.</summary>
     public const string Stale = "stale";
 }
 
 /// <summary>What a runner reports. The scheduler turns it into a <see cref="SelfCheckResult"/> and applies the never-green rule.</summary>
 public enum SelfCheckRunnerOutcome
 {
+    /// <summary>The runner found nothing wrong.</summary>
     Passed,
+
+    /// <summary>The runner found a problem.</summary>
     Failed,
+
+    /// <summary>The runner did not reach a verdict.</summary>
     Skipped,
 }
 
@@ -107,6 +149,8 @@ public sealed partial record SelfCheckResult
     };
 
     /// <summary>True when <paramref name="cause"/> has the shape of a stable code.</summary>
+    /// <param name="cause">The cause to check.</param>
+    /// <returns>True when the cause is code-shaped.</returns>
     public static bool IsValidCause(string? cause) => !string.IsNullOrEmpty(cause) && CausePattern().IsMatch(cause);
 
     /// <summary>
@@ -114,6 +158,13 @@ public sealed partial record SelfCheckResult
     /// <see cref="SelfCheckCauses.NothingChecked"/>; a pass with a cause other than <c>ok</c> keeps the pass but reports <c>ok</c>; a cause that is not code-shaped becomes
     /// <see cref="SelfCheckCauses.InvalidCause"/>; a negative count becomes zero.
     /// </summary>
+    /// <param name="definition">The check definition.</param>
+    /// <param name="slot">The due instant the run answers.</param>
+    /// <param name="startedAt">When the run started.</param>
+    /// <param name="finishedAt">When the run ended.</param>
+    /// <param name="answer">The runner's answer, or null when it gave none.</param>
+    /// <returns>The recorded result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="definition"/> is null.</exception>
     public static SelfCheckResult FromRunner(SelfCheckDefinition definition, DateTimeOffset slot, DateTimeOffset startedAt, DateTimeOffset finishedAt, SelfCheckRunnerResult? answer)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -138,6 +189,12 @@ public sealed partial record SelfCheckResult
     }
 
     /// <summary>A result for a run that did not start, with a cause such as <see cref="SelfCheckCauses.NoRunner"/>.</summary>
+    /// <param name="definition">The check definition.</param>
+    /// <param name="slot">The due instant the run answers.</param>
+    /// <param name="now">The time the run was skipped.</param>
+    /// <param name="cause">The cause code.</param>
+    /// <returns>The skipped result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="definition"/> is null.</exception>
     public static SelfCheckResult Skipped(SelfCheckDefinition definition, DateTimeOffset slot, DateTimeOffset now, string cause)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -145,10 +202,20 @@ public sealed partial record SelfCheckResult
     }
 
     /// <summary>A result for a run that did not finish in time.</summary>
+    /// <param name="definition">The check definition.</param>
+    /// <param name="slot">The due instant the run answers.</param>
+    /// <param name="startedAt">When the run started.</param>
+    /// <param name="finishedAt">When the run ended.</param>
+    /// <returns>The timed-out result.</returns>
     public static SelfCheckResult TimedOut(SelfCheckDefinition definition, DateTimeOffset slot, DateTimeOffset startedAt, DateTimeOffset finishedAt) =>
         Build(definition, slot, startedAt, finishedAt, SelfCheckOutcome.TimedOut, SelfCheckCauses.Timeout, 0);
 
     /// <summary>A result for a runner that threw.</summary>
+    /// <param name="definition">The check definition.</param>
+    /// <param name="slot">The due instant the run answers.</param>
+    /// <param name="startedAt">When the run started.</param>
+    /// <param name="finishedAt">When the run ended.</param>
+    /// <returns>The faulted result.</returns>
     public static SelfCheckResult Faulted(SelfCheckDefinition definition, DateTimeOffset slot, DateTimeOffset startedAt, DateTimeOffset finishedAt) =>
         Build(definition, slot, startedAt, finishedAt, SelfCheckOutcome.Faulted, SelfCheckCauses.RunnerException, 0);
 

@@ -6,16 +6,23 @@ namespace Cdax.Kodo.Probes.Self;
 /// </summary>
 public sealed class JournalWritableProbe
 {
+    /// <summary>The probe id, as in section 9.1.</summary>
     public const string Id = "kodo.self.journal_writable";
 
     private readonly IKodoSelfReadings _readings;
 
+    /// <summary>Creates the journal writable probe.</summary>
+    /// <param name="readings">The source of the journal write check.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="readings"/> is null.</exception>
     public JournalWritableProbe(IKodoSelfReadings readings)
     {
         _readings = readings ?? throw new ArgumentNullException(nameof(readings));
     }
 
     /// <summary>Attempts the write and returns the observation. A failed attempt is unknown, never green.</summary>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>The probe result for the journal directory.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when the caller cancels.</exception>
     public async Task<ProbeResult> RunAsync(CancellationToken cancellationToken)
     {
         bool writable;

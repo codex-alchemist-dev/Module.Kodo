@@ -10,9 +10,15 @@ namespace Cdax.Kodo.Testing;
 public interface ISelfCheckFileSource
 {
     /// <summary>Every file path under <paramref name="root"/>, recursively, in any order. Throws when the root cannot be listed.</summary>
+    /// <param name="root">The directory to list.</param>
+    /// <param name="cancellationToken">Cancels the listing.</param>
+    /// <returns>The file paths under the root.</returns>
     IAsyncEnumerable<string> EnumerateFilesAsync(string root, CancellationToken cancellationToken);
 
     /// <summary>Opens a file for reading, or returns null when it no longer exists. Throws when it exists but cannot be read.</summary>
+    /// <param name="path">The file to open.</param>
+    /// <param name="cancellationToken">Cancels the open.</param>
+    /// <returns>The stream to read, or null when the file no longer exists.</returns>
     Task<Stream?> OpenReadAsync(string path, CancellationToken cancellationToken);
 }
 
@@ -20,6 +26,8 @@ public interface ISelfCheckFileSource
 public interface IChecksumManifestStore
 {
     /// <summary>The recorded hashes, or null when none have been recorded yet.</summary>
+    /// <param name="cancellationToken">Cancels the load.</param>
+    /// <returns>The recorded hashes, or null when none exist.</returns>
     Task<ChecksumManifest?> LoadAsync(CancellationToken cancellationToken);
 }
 
@@ -28,6 +36,9 @@ public sealed class ChecksumManifest
 {
     private readonly Dictionary<string, string> _hashes;
 
+    /// <summary>Creates a manifest from recorded hashes.</summary>
+    /// <param name="hashes">The recorded hashes, keyed by path.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="hashes"/> is null.</exception>
     public ChecksumManifest(IEnumerable<KeyValuePair<string, string>> hashes)
     {
         ArgumentNullException.ThrowIfNull(hashes);
@@ -38,9 +49,12 @@ public sealed class ChecksumManifest
         }
     }
 
+    /// <summary>The recorded hashes by path.</summary>
     public IReadOnlyDictionary<string, string> Hashes => _hashes;
 
     /// <summary>The lowercase hex SHA-256 of <paramref name="content"/>, in the format the manifest records.</summary>
+    /// <param name="content">The bytes to hash.</param>
+    /// <returns>The lowercase hex SHA-256 of the content.</returns>
     public static string Hash(ReadOnlySpan<byte> content) => Convert.ToHexStringLower(SHA256.HashData(content));
 }
 
@@ -62,6 +76,13 @@ public sealed record ChecksumScanReport(
 /// </summary>
 public static class ChecksumScanner
 {
+    /// <summary>Hashes every file under the roots and compares it with the manifest.</summary>
+    /// <param name="roots">The directories to scan.</param>
+    /// <param name="manifest">The recorded hashes.</param>
+    /// <param name="source">The files to read.</param>
+    /// <param name="cancellationToken">Cancels the scan.</param>
+    /// <returns>The scan report.</returns>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     public static async Task<ChecksumScanReport> ScanAsync(
         IReadOnlyList<string> roots,
         ChecksumManifest manifest,
@@ -168,12 +189,18 @@ public static class ChecksumScanner
 /// </summary>
 public sealed class ChecksumSelfCheck : ISelfCheck
 {
+    /// <summary>The probe id of this check.</summary>
     public const string Id = "selfcheck.checksums";
 
     private readonly IReadOnlyList<string> _roots;
     private readonly IChecksumManifestStore _manifests;
     private readonly ISelfCheckFileSource _source;
 
+    /// <summary>Creates the check.</summary>
+    /// <param name="roots">The directories to scan.</param>
+    /// <param name="manifests">Where the recorded hashes come from.</param>
+    /// <param name="source">The files to read.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     public ChecksumSelfCheck(IReadOnlyList<string> roots, IChecksumManifestStore manifests, ISelfCheckFileSource source)
     {
         ArgumentNullException.ThrowIfNull(roots);
@@ -186,6 +213,9 @@ public sealed class ChecksumSelfCheck : ISelfCheck
 
     string ISelfCheck.Id => Id;
 
+    /// <summary>Loads the recorded hashes, scans the roots and maps the report to a probe result.</summary>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>The probe result.</returns>
     public async Task<ProbeResult> RunAsync(CancellationToken cancellationToken)
     {
         ChecksumManifest? manifest;
@@ -208,6 +238,9 @@ public sealed class ChecksumSelfCheck : ISelfCheck
     }
 
     /// <summary>The pure mapping from a report to a probe result. Integrity findings outrank unreadable files.</summary>
+    /// <param name="report">The scan report.</param>
+    /// <returns>The probe result for the report.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="report"/> is null.</exception>
     public static ProbeResult ToResult(ChecksumScanReport report)
     {
         ArgumentNullException.ThrowIfNull(report);

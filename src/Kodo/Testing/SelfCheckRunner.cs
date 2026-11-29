@@ -9,6 +9,9 @@ public interface ISelfCheck
     /// <summary>The probe id, for example <c>selfcheck.checksums</c>.</summary>
     string Id { get; }
 
+    /// <summary>Runs the check once.</summary>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>The probe result.</returns>
     Task<ProbeResult> RunAsync(CancellationToken cancellationToken);
 }
 
@@ -16,6 +19,9 @@ public interface ISelfCheck
 public sealed record ScheduledSelfCheck(ISelfCheck Check, TimeSpan Every);
 
 /// <summary>One completed run of a self-check.</summary>
+/// <param name="Id">The check id.</param>
+/// <param name="At">When the run happened.</param>
+/// <param name="Result">The probe result of the run.</param>
 public sealed record SelfCheckRun(string Id, DateTimeOffset At, ProbeResult Result);
 
 /// <summary>
@@ -32,14 +38,22 @@ public sealed class SelfCheckRunner
     /// <summary>PROPOSED cadences from the table in section 9.1.</summary>
     public static readonly TimeSpan Daily = TimeSpan.FromDays(1);
 
+    /// <summary>PROPOSED weekly cadence.</summary>
     public static readonly TimeSpan Weekly = TimeSpan.FromDays(7);
 
+    /// <summary>PROPOSED monthly cadence.</summary>
     public static readonly TimeSpan Monthly = TimeSpan.FromDays(30);
 
     private readonly ScheduledSelfCheck[] _checks;
     private readonly TimeProvider _time;
     private readonly Dictionary<string, DateTimeOffset> _lastRun = new(StringComparer.Ordinal);
 
+    /// <summary>Creates the runner.</summary>
+    /// <param name="checks">The checks with their cadences. Ids must be unique.</param>
+    /// <param name="timeProvider">The clock, or null for the system clock.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="checks"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A cadence is zero or negative.</exception>
+    /// <exception cref="ArgumentException">Two checks share an id.</exception>
     public SelfCheckRunner(IEnumerable<ScheduledSelfCheck> checks, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(checks);
@@ -65,6 +79,9 @@ public sealed class SelfCheckRunner
     }
 
     /// <summary>Runs every due check, in the order given, and returns the runs. Nothing runs unless <paramref name="state"/> allows it.</summary>
+    /// <param name="state">The displayed Kodo state. Checks run only when it is healthy or degraded.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>The runs that completed.</returns>
     public async Task<IReadOnlyList<SelfCheckRun>> RunDueAsync(KodoState state, CancellationToken cancellationToken)
     {
         if (state is not (KodoState.Healthy or KodoState.Degraded))
@@ -102,6 +119,9 @@ public sealed class SelfCheckRunner
     /// Folds self-check runs into an observation (PROPOSED, 17.5). The self-checks are non-critical (section 9.1), so a red run is
     /// one non-critical red past grace, and an amber or unknown run is non-critical amber. Green adds nothing.
     /// </summary>
+    /// <param name="runs">The runs to fold in.</param>
+    /// <returns>The observation for the runs.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="runs"/> is null.</exception>
     public static KodoObservation ToObservation(IEnumerable<SelfCheckRun> runs)
     {
         ArgumentNullException.ThrowIfNull(runs);

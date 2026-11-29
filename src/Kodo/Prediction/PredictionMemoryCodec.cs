@@ -8,6 +8,10 @@ public static class PredictionMemoryCodec
     /// <summary>Input larger than this is refused before parsing. PROPOSED.</summary>
     public const int MaxBytes = 1024 * 1024;
 
+    /// <summary>Serialises saved memory to UTF-8 JSON.</summary>
+    /// <param name="memory">The memory to serialise.</param>
+    /// <returns>The UTF-8 JSON bytes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="memory"/> is null.</exception>
     public static byte[] ToUtf8Bytes(PredictionMemory memory)
     {
         ArgumentNullException.ThrowIfNull(memory);
@@ -15,6 +19,9 @@ public static class PredictionMemoryCodec
     }
 
     /// <summary>Parses saved memory. Returns false for oversized, malformed, wrong-version or unknown-member input.</summary>
+    /// <param name="utf8">The UTF-8 JSON bytes.</param>
+    /// <param name="memory">The parsed memory when true; otherwise null.</param>
+    /// <returns>True when the input parsed and matches the current version.</returns>
     public static bool TryParse(ReadOnlySpan<byte> utf8, out PredictionMemory? memory)
     {
         memory = null;

@@ -3,7 +3,10 @@ namespace Cdax.Kodo.Reports;
 /// <summary>How often a scheduled report is due (doc 46 section 16.7). Monthly is not built.</summary>
 public enum ReportCadence
 {
+    /// <summary>Due every day at the time of day.</summary>
     Daily,
+
+    /// <summary>Due once a week, on the day of the week, at the time of day.</summary>
     Weekly,
 }
 
@@ -38,6 +41,8 @@ public sealed class ReportSchedule
     /// <param name="timeOfDay">The local time, from 00:00 up to but not including 24:00, in whole minutes.</param>
     /// <param name="rules">The offset rules, strictly increasing by effective instant. The first one also covers every earlier instant.</param>
     /// <param name="dayOfWeek">The local day for a weekly report. Ignored for a daily one.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="rules"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when the cadence, day, time of day or offset rules are not valid.</exception>
     public ReportSchedule(ReportCadence cadence, TimeSpan timeOfDay, IReadOnlyList<ReportOffsetRule> rules, DayOfWeek dayOfWeek = DayOfWeek.Monday)
     {
         ArgumentNullException.ThrowIfNull(rules);
@@ -104,10 +109,17 @@ public sealed class ReportSchedule
     public IReadOnlyList<ReportOffsetRule> Rules => _rules;
 
     /// <summary>A schedule in a zone that never changes offset.</summary>
+    /// <param name="cadence">Daily or weekly.</param>
+    /// <param name="timeOfDay">The local time of day.</param>
+    /// <param name="offset">The fixed offset from UTC.</param>
+    /// <param name="dayOfWeek">The local day for a weekly report. Ignored for a daily one.</param>
+    /// <returns>The schedule.</returns>
     public static ReportSchedule Fixed(ReportCadence cadence, TimeSpan timeOfDay, TimeSpan offset, DayOfWeek dayOfWeek = DayOfWeek.Monday) =>
         new(cadence, timeOfDay, [new ReportOffsetRule(DateTimeOffset.UnixEpoch, offset)], dayOfWeek);
 
     /// <summary>The offset in force at an instant.</summary>
+    /// <param name="instant">The instant to look up.</param>
+    /// <returns>The offset in force at that instant.</returns>
     public TimeSpan OffsetAt(DateTimeOffset instant)
     {
         TimeSpan offset = _rules[0].Offset;
@@ -125,6 +137,9 @@ public sealed class ReportSchedule
     }
 
     /// <summary>The first due instant strictly after <paramref name="after"/>, in UTC.</summary>
+    /// <param name="after">The instant to search after.</param>
+    /// <returns>The next due instant, in UTC.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when no due instant is found, because the offset rules are not usable.</exception>
     public DateTimeOffset NextDue(DateTimeOffset after)
     {
         foreach (DateTimeOffset slot in Around(after))
@@ -139,6 +154,9 @@ public sealed class ReportSchedule
     }
 
     /// <summary>The last due instant strictly before <paramref name="before"/>, in UTC.</summary>
+    /// <param name="before">The instant to search before.</param>
+    /// <returns>The previous due instant, in UTC.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when no due instant is found, because the offset rules are not usable.</exception>
     public DateTimeOffset PreviousDue(DateTimeOffset before)
     {
         DateTimeOffset? found = null;

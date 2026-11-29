@@ -13,10 +13,15 @@ public sealed class ClockDriftProbe
     /// <summary>PROPOSED hard limit. Operator setting once the Kodo settings registry carries it.</summary>
     public static readonly TimeSpan DefaultHard = TimeSpan.FromSeconds(5);
 
+    /// <summary>The probe id.</summary>
     public const string Id = "host.clock.drift";
 
     private readonly IHostReadings _readings;
 
+    /// <summary>Creates the probe.</summary>
+    /// <param name="readings">The source of the clock offset.</param>
+    /// <param name="thresholds">The warning and hard limits, or null for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="readings"/> is null.</exception>
     public ClockDriftProbe(IHostReadings readings, ClockDriftThresholds? thresholds = null)
     {
         ArgumentNullException.ThrowIfNull(readings);
@@ -25,9 +30,12 @@ public sealed class ClockDriftProbe
         Thresholds = thresholds ?? new ClockDriftThresholds(DefaultWarn, DefaultHard);
     }
 
+    /// <summary>The warning and hard limits in use.</summary>
     public ClockDriftThresholds Thresholds { get; }
 
     /// <summary>Reads the offset and returns the observation. Read failures are unknown, never green.</summary>
+    /// <param name="cancellationToken">The cancellation token for the read.</param>
+    /// <returns>The probe result for the offset, or unknown when the offset cannot be read.</returns>
     public async Task<ProbeResult> RunAsync(CancellationToken cancellationToken)
     {
         TimeSpan offset;
@@ -47,6 +55,10 @@ public sealed class ClockDriftProbe
     /// The pure rule on the absolute offset. Both signs are compared without calling <see cref="TimeSpan.Duration"/>,
     /// which throws for <see cref="TimeSpan.MinValue"/>.
     /// </summary>
+    /// <param name="offset">The signed clock offset.</param>
+    /// <param name="thresholds">The warning and hard limits.</param>
+    /// <returns>Red at or past the hard limit, amber at or past the warning, otherwise green.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="thresholds"/> is null.</exception>
     public static ProbeResult Evaluate(TimeSpan offset, ClockDriftThresholds thresholds)
     {
         ArgumentNullException.ThrowIfNull(thresholds);

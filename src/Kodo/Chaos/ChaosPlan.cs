@@ -6,12 +6,25 @@ namespace Cdax.Kodo.Chaos;
 /// <summary>The fault kinds of the signed catalogue (doc 46 section 17.3). The catalogue itself and the concrete faults are not built.</summary>
 public enum ChaosFault
 {
+    /// <summary>Kills a module.</summary>
     KillModule,
+
+    /// <summary>Slows a dependency.</summary>
     SlowDependency,
+
+    /// <summary>Drops wire frames.</summary>
     DropWireFrames,
+
+    /// <summary>Fills a disk.</summary>
     FillDisk,
+
+    /// <summary>Skews the clock.</summary>
     SkewClock,
+
+    /// <summary>Pauses the gateway.</summary>
     PauseGateway,
+
+    /// <summary>Corrupts a slot copy.</summary>
     CorruptSlotCopy,
 }
 

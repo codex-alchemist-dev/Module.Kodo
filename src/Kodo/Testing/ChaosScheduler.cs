@@ -19,6 +19,13 @@ public sealed class ChaosScheduler
     private int _sequence;
     private bool _running;
 
+    /// <summary>Creates the scheduler. The options are validated.</summary>
+    /// <param name="options">The chaos options.</param>
+    /// <param name="gate">The gate that authorises chaos.</param>
+    /// <param name="sandbox">The sandbox that runs experiments.</param>
+    /// <param name="timeProvider">The clock, or null for the system clock.</param>
+    /// <exception cref="ArgumentNullException">A required argument is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The options are not valid.</exception>
     public ChaosScheduler(ChaosOptions options, IChaosGate gate, IChaosSandbox sandbox, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -38,6 +45,7 @@ public sealed class ChaosScheduler
     /// The decision for now. A <see cref="ChaosDecisionKind.Start"/> decision consumes the random draws, schedules the next
     /// experiment and marks the scheduler busy until <see cref="RunDueAsync"/> finishes it, so call it only to act on it.
     /// </summary>
+    /// <returns>The decision for now.</returns>
     public ChaosDecision Next()
     {
         lock (_lock)
@@ -93,6 +101,8 @@ public sealed class ChaosScheduler
     /// Runs the next experiment if one is due and returns its result, or null when none ran. The result is a sandbox report only
     /// (section 17.3).
     /// </summary>
+    /// <param name="cancellationToken">Cancels the experiment.</param>
+    /// <returns>The experiment's result, or null when none ran.</returns>
     public async Task<ChaosExperimentResult?> RunDueAsync(CancellationToken cancellationToken)
     {
         ChaosDecision decision = Next();

@@ -7,6 +7,10 @@ namespace Cdax.Kodo.Probes.Host;
 /// </summary>
 public sealed record ClockDriftThresholds
 {
+    /// <summary>Creates the thresholds. Throws when the values are not in order.</summary>
+    /// <param name="warn">The offset at which the probe turns amber.</param>
+    /// <param name="hard">The offset at which the probe turns red.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="warn"/> is not above zero or not below <paramref name="hard"/>.</exception>
     public ClockDriftThresholds(TimeSpan warn, TimeSpan hard)
     {
         if (warn <= TimeSpan.Zero || warn >= hard)

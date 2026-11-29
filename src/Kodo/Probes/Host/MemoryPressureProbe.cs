@@ -12,10 +12,15 @@ public sealed class MemoryPressureProbe
     /// <summary>PROPOSED high threshold. Operator setting once the Kodo settings registry carries it.</summary>
     public const double DefaultHighUsedPercent = 97;
 
+    /// <summary>The probe id, as in section 9.1.</summary>
     public const string Id = "host.memory.pressure";
 
     private readonly IHostReadings _readings;
 
+    /// <summary>Creates the memory pressure probe.</summary>
+    /// <param name="readings">The source of memory readings.</param>
+    /// <param name="thresholds">The thresholds, or null for the defaults.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="readings"/> is null.</exception>
     public MemoryPressureProbe(IHostReadings readings, UsedPercentThresholds? thresholds = null)
     {
         ArgumentNullException.ThrowIfNull(readings);
@@ -24,9 +29,13 @@ public sealed class MemoryPressureProbe
         Thresholds = thresholds ?? new UsedPercentThresholds(DefaultWarnUsedPercent, DefaultHighUsedPercent);
     }
 
+    /// <summary>The warning and high thresholds in use.</summary>
     public UsedPercentThresholds Thresholds { get; }
 
     /// <summary>Reads memory and returns the observation. Read failures are unknown, never green.</summary>
+    /// <param name="cancellationToken">The caller's cancellation.</param>
+    /// <returns>The probe result for memory.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when the caller cancels.</exception>
     public async Task<ProbeResult> RunAsync(CancellationToken cancellationToken)
     {
         MemoryReading reading;
@@ -43,6 +52,9 @@ public sealed class MemoryPressureProbe
     }
 
     /// <summary>The pure rule: used memory percent against the thresholds. An impossible reading is unknown.</summary>
+    /// <param name="reading">The memory reading to judge.</param>
+    /// <param name="thresholds">The thresholds to compare against.</param>
+    /// <returns>The probe result for the reading.</returns>
     public static ProbeResult Evaluate(MemoryReading reading, UsedPercentThresholds thresholds)
     {
         ArgumentNullException.ThrowIfNull(thresholds);

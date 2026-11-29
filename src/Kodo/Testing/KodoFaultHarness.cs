@@ -118,6 +118,13 @@ public sealed class KodoFaultHarness
     private readonly int _crashLoopStarts;
     private readonly TimeSpan _crashLoopWindow;
 
+    /// <summary>Creates the harness. The settings are validated; omitted values take their defaults.</summary>
+    /// <param name="settings">The evaluator settings, or null for the defaults.</param>
+    /// <param name="tick">The sample interval, or null for 10 seconds.</param>
+    /// <param name="start">The start time of the run, or null for a fixed date.</param>
+    /// <param name="crashLoopStarts">The starts inside the window that count as a crash loop.</param>
+    /// <param name="crashLoopWindow">The crash-loop window, or null for 10 minutes.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A value is out of range.</exception>
     public KodoFaultHarness(
         KodoEvaluatorSettings? settings = null,
         TimeSpan? tick = null,
@@ -137,6 +144,11 @@ public sealed class KodoFaultHarness
     }
 
     /// <summary>Runs the script for <paramref name="duration"/>, sampling at every tick including time zero.</summary>
+    /// <param name="script">The faults to apply.</param>
+    /// <param name="duration">How long the run lasts on the scenario timeline.</param>
+    /// <returns>The record of the run.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="script"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
     public FaultRun Run(FaultScript script, TimeSpan duration)
     {
         ArgumentNullException.ThrowIfNull(script);

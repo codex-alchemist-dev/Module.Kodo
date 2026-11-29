@@ -28,10 +28,19 @@ public enum IncidentPhase
 /// <summary>What opened an incident (section 16.3). Manual entry needs the enter control; the other four are the automatic floor.</summary>
 public enum IncidentTrigger
 {
+    /// <summary>Entered by a person, with the enter control.</summary>
     Manual,
+
+    /// <summary>A critical probe went red.</summary>
     CriticalProbeRed,
+
+    /// <summary>An integrity failure was detected.</summary>
     IntegrityFailure,
+
+    /// <summary>A split brain was detected.</summary>
     SplitBrain,
+
+    /// <summary>A replication break was detected.</summary>
     ReplicationBreak,
 }
 
@@ -46,15 +55,44 @@ public enum IncidentTrigger
 public sealed record IncidentTransition(int Index, IncidentPhase From, IncidentPhase To, DateTimeOffset At, string Actor, string Reason, string? ApprovalId);
 
 /// <summary>A runbook the incident suggests. <paramref name="Available"/> is false when the catalogue does not hold a signed copy yet.</summary>
+/// <param name="RunbookId">The runbook's id.</param>
+/// <param name="Version">The runbook's version.</param>
+/// <param name="Title">The runbook's title.</param>
+/// <param name="Available">Whether the catalogue holds a signed copy.</param>
 public sealed record PlannedRunbook(string RunbookId, int Version, string Title, bool Available);
 
 /// <summary>A runbook run linked to the incident, with the phase last seen.</summary>
+/// <param name="RunId">The run's id.</param>
+/// <param name="RunbookId">The runbook the run uses.</param>
+/// <param name="Phase">The run's phase last seen.</param>
 public sealed record IncidentRunLink(string RunId, string RunbookId, RunbookPhase Phase);
 
 /// <summary>
 /// The persisted incident state (section 16.3 item 1). Identifiers, codes and counters only. It carries everything needed to continue
 /// after a restart, so every change is journalled first and saved second.
 /// </summary>
+/// <param name="Version">The state format version.</param>
+/// <param name="Number">The incident number, unique per install.</param>
+/// <param name="Id">The incident id.</param>
+/// <param name="Severity">The incident's severity.</param>
+/// <param name="Trigger">What opened the incident.</param>
+/// <param name="Cause">The cause identifier.</param>
+/// <param name="Title">The incident title.</param>
+/// <param name="Opener">Who opened the incident.</param>
+/// <param name="OpenReason">Why the incident was opened.</param>
+/// <param name="OpenedAt">When the incident opened.</param>
+/// <param name="Phase">The current phase.</param>
+/// <param name="Categories">The affected categories.</param>
+/// <param name="LinkedAlerts">The linked alert fingerprints.</param>
+/// <param name="Plan">The suggested runbooks.</param>
+/// <param name="Runs">The linked runbook runs.</param>
+/// <param name="Transitions">The phase changes, in order.</param>
+/// <param name="FreezeApplied">Whether the freeze has been applied.</param>
+/// <param name="FreezeReleased">Whether the freeze has been released.</param>
+/// <param name="EvidenceRoot">The evidence manifest root, or null before sealing.</param>
+/// <param name="EvidenceItems">The number of evidence items.</param>
+/// <param name="UpdatedAt">When the record was last updated.</param>
+/// <param name="Sequence">The record's save sequence.</param>
 public sealed record IncidentRecord(
     int Version,
     long Number,
@@ -104,6 +142,8 @@ public sealed record IncidentRecord(
     public bool IsActive => Phase != IncidentPhase.Closed;
 
     /// <summary>The incident id for a number. Numbers are sequential per install and never reused.</summary>
+    /// <param name="number">The incident number.</param>
+    /// <returns>The incident id, such as <c>inc-000001</c>.</returns>
     public static string IdFor(long number) => $"inc-{number:D6}";
 }
 

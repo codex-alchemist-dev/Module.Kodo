@@ -36,6 +36,8 @@ public sealed record BaselineOptions
     /// <summary>Values with a larger magnitude are rejected. PROPOSED.</summary>
     public double MaxAbsValue { get; init; } = 1e15;
 
+    /// <summary>Checks that every setting is in range.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A setting is out of range.</exception>
     public void Validate()
     {
         if (TrailingWeeks is < 1 or > 12)

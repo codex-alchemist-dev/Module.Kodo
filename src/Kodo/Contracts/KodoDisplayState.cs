@@ -6,10 +6,19 @@ namespace Cdax.Kodo.Contracts;
 /// </summary>
 public enum KodoDisplayState
 {
+    /// <summary>Kodo is healthy.</summary>
     Healthy,
+
+    /// <summary>Kodo is degraded.</summary>
     Degraded,
+
+    /// <summary>Kodo is failing.</summary>
     Failing,
+
+    /// <summary>Kodo is recovering.</summary>
     Recovering,
+
+    /// <summary>Kodo is frozen (incident mode).</summary>
     Frozen,
 
     /// <summary>Kodo has been silent past its budget. Derived on the client, never journaled.</summary>

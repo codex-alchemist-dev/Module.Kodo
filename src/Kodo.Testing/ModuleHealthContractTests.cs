@@ -17,12 +17,14 @@ public abstract class ModuleHealthContractTests<TModule>
     /// <summary>Builds the module's health contract as the loader would load it.</summary>
     protected abstract TModule CreateContract();
 
+    /// <summary>The module health contract is created without throwing and is not null.</summary>
     [Fact]
     public void ContractIsPresent()
     {
         Assert.NotNull(CreateContract());
     }
 
+    /// <summary>The contract passes the first-slice module health checks for the expected module id.</summary>
     [Fact]
     public async Task ContractPassesFirstSliceChecks()
     {

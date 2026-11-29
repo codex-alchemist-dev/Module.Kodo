@@ -7,8 +7,13 @@ namespace Cdax.Kodo.Responder;
 /// <summary>Alert severity. It orders: <see cref="Critical"/> is the highest.</summary>
 public enum AlertSeverity
 {
+    /// <summary>Informational.</summary>
     Info,
+
+    /// <summary>A warning.</summary>
     Warning,
+
+    /// <summary>Critical.</summary>
     Critical,
 }
 
@@ -110,6 +115,9 @@ public static class KodoAlerts
     public const string StateFingerprint = "kodo.state.change";
 
     /// <summary>Builds a fingerprint from a probe id and a scope (13.4).</summary>
+    /// <param name="probeId">The probe id.</param>
+    /// <param name="scope">The scope, such as a volume name.</param>
+    /// <returns>The fingerprint, in the form <c>probeId:scope</c>.</returns>
     public static string Fingerprint(string probeId, string scope)
     {
         ArgumentException.ThrowIfNullOrEmpty(probeId);
@@ -121,6 +129,10 @@ public static class KodoAlerts
     /// The severity of a state transition (doc 46 section 16.8, PROPOSED), taken from the state moved into: failing and frozen are critical,
     /// degraded is a warning, healthy and recovering are informational. No change returns null, because no alert is due.
     /// </summary>
+    /// <param name="from">The state moved from.</param>
+    /// <param name="to">The state moved into.</param>
+    /// <returns>The severity, or null when the state did not change.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="to"/> is not a Kodo health state.</exception>
     public static AlertSeverity? SeverityForTransition(KodoState from, KodoState to)
     {
         if (from == to)
@@ -140,6 +152,10 @@ public static class KodoAlerts
     /// <summary>
     /// The alert for a displayed-state change, or null when the state did not change. Moving into healthy is a resolution.
     /// </summary>
+    /// <param name="from">The state moved from.</param>
+    /// <param name="to">The state moved into.</param>
+    /// <param name="at">When the change happened.</param>
+    /// <returns>The alert, or null when the state did not change.</returns>
     public static KodoAlert? FromStateChange(KodoState from, KodoState to, DateTimeOffset at)
     {
         AlertSeverity? severity = SeverityForTransition(from, to);
@@ -163,6 +179,10 @@ public static class KodoAlerts
     }
 
     /// <summary>The single grouped alert when the evaluator reports <see cref="KodoEvaluation.RaiseFlapAlert"/> (section 8.2).</summary>
+    /// <param name="evaluation">The evaluator's output.</param>
+    /// <param name="at">When the alert is raised.</param>
+    /// <returns>The flap alert, or null when no flap alert is due.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="evaluation"/> is null.</exception>
     public static KodoAlert? FromEvaluation(KodoEvaluation evaluation, DateTimeOffset at)
     {
         ArgumentNullException.ThrowIfNull(evaluation);

@@ -8,6 +8,11 @@ namespace Cdax.Kodo.Prediction;
 /// </summary>
 public static class PredictionProbeMapper
 {
+    /// <summary>Maps a trend forecast to a probe result. Learned signals raise amber at most.</summary>
+    /// <param name="forecast">The forecast to map.</param>
+    /// <param name="options">The trend settings, for the amber horizon.</param>
+    /// <returns>Unknown with its cause, amber, or green.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="forecast"/> or <paramref name="options"/> is null.</exception>
     public static ProbeResult ToProbeResult(TrendForecast forecast, TrendOptions options)
     {
         ArgumentNullException.ThrowIfNull(forecast);
@@ -28,6 +33,10 @@ public static class PredictionProbeMapper
         }
     }
 
+    /// <summary>Maps a drift assessment to a probe result. Drift raises amber at most.</summary>
+    /// <param name="assessment">The assessment to map.</param>
+    /// <returns>Green when stable, amber on drift, or unknown with its cause.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="assessment"/> is null.</exception>
     public static ProbeResult ToProbeResult(DriftAssessment assessment)
     {
         ArgumentNullException.ThrowIfNull(assessment);

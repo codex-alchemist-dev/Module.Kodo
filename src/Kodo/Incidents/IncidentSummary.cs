@@ -8,8 +8,13 @@ namespace Cdax.Kodo.Incidents;
 /// <summary>Where a timeline entry came from.</summary>
 public enum SummarySource
 {
+    /// <summary>The incident record and its transitions.</summary>
     Incident,
+
+    /// <summary>The runbook journal entries.</summary>
     Runbook,
+
+    /// <summary>The Kodo journal records.</summary>
     Journal,
 }
 
@@ -24,6 +29,16 @@ public sealed record SummaryEntry(DateTimeOffset At, SummarySource Source, strin
 /// <summary>
 /// The numbers a summary states, all counted from the records (section 16.4: a fact-check pass compares each stated number with the journal).
 /// </summary>
+/// <param name="JournalRecordsInWindow">The journal records in the window.</param>
+/// <param name="JournalChainValid">Whether the journal chain is intact.</param>
+/// <param name="JournalFirstBrokenIndex">The first broken journal index, or -1.</param>
+/// <param name="TransitionCount">The number of phase transitions.</param>
+/// <param name="RunEntryCount">The number of runbook entries.</param>
+/// <param name="RunsLinked">The number of linked runs.</param>
+/// <param name="AlertsLinked">The number of linked alerts.</param>
+/// <param name="EvidenceItems">The number of evidence items.</param>
+/// <param name="EvidenceRoot">The evidence root.</param>
+/// <param name="OmittedJournalEntries">The journal entries left out of the timeline.</param>
 public sealed record SummaryFacts(
     int JournalRecordsInWindow,
     bool JournalChainValid,
@@ -37,6 +52,7 @@ public sealed record SummaryFacts(
     int OmittedJournalEntries)
 {
     /// <summary>Every fact as a name and a value, for the fact-check pass.</summary>
+    /// <returns>The facts as name and value pairs.</returns>
     public IReadOnlyList<(string Name, string Value)> Pairs() =>
     [
         ("journal_records_in_window", JournalRecordsInWindow.ToString(CultureInfo.InvariantCulture)),
@@ -53,12 +69,33 @@ public sealed record SummaryFacts(
 }
 
 /// <summary>Durations computed from timestamps. They are derived, not recorded, so the summary labels them so. Null when an end is missing.</summary>
+/// <param name="SecondsToFreeze">Seconds from opening to the freeze.</param>
+/// <param name="SecondsToResolve">Seconds from opening to resolution.</param>
+/// <param name="SecondsToClose">Seconds from opening to close.</param>
 public sealed record SummaryDurations(long? SecondsToFreeze, long? SecondsToResolve, long? SecondsToClose);
 
 /// <summary>
 /// A post-incident summary draft (section 16.4): a structured, deterministic record with no model text. It is always a draft here;
 /// publishing and revisions are a later step that needs the exit control.
 /// </summary>
+/// <param name="Version">The summary format version.</param>
+/// <param name="IncidentId">The incident id.</param>
+/// <param name="Revision">The revision number.</param>
+/// <param name="IsDraft">Whether this is a draft.</param>
+/// <param name="GeneratedAt">When the draft was generated.</param>
+/// <param name="Severity">The incident's severity.</param>
+/// <param name="Trigger">What opened the incident.</param>
+/// <param name="Cause">The cause identifier.</param>
+/// <param name="Title">The incident title.</param>
+/// <param name="Opener">Who opened the incident.</param>
+/// <param name="Phase">The incident's phase.</param>
+/// <param name="OpenedAt">When the incident opened.</param>
+/// <param name="ClosedAt">When the incident closed, or null.</param>
+/// <param name="Categories">The affected categories.</param>
+/// <param name="LinkedAlerts">The linked alert fingerprints.</param>
+/// <param name="Facts">The counted facts.</param>
+/// <param name="Derived">The durations computed from timestamps.</param>
+/// <param name="Timeline">The timeline entries.</param>
 public sealed record IncidentSummary(
     int Version,
     string IncidentId,
@@ -108,6 +145,7 @@ public static class IncidentSummaryBuilder
     /// <summary>Builds the draft.</summary>
     /// <param name="input">The records.</param>
     /// <param name="journalLookBack">How far before the opening time journal records are included.</param>
+    /// <returns>The summary draft.</returns>
     public static IncidentSummary Build(IncidentSummaryInput input, TimeSpan journalLookBack)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -191,6 +229,10 @@ public static class IncidentSummaryBuilder
     /// The fact-check pass (section 16.4): recounts every stated number from the records and returns the names of those that differ.
     /// An empty list means every number matches. A draft is not publishable while this is not empty.
     /// </summary>
+    /// <param name="summary">The summary to check.</param>
+    /// <param name="input">The records to recount from.</param>
+    /// <param name="journalLookBack">How far before the opening time journal records are included.</param>
+    /// <returns>The names of the facts that differ.</returns>
     public static IReadOnlyList<string> FactCheck(IncidentSummary summary, IncidentSummaryInput input, TimeSpan journalLookBack)
     {
         ArgumentNullException.ThrowIfNull(summary);
@@ -240,6 +282,8 @@ public static class IncidentSummaryRenderer
     public const int MaxValueLength = 160;
 
     /// <summary>Renders the summary as text.</summary>
+    /// <param name="summary">The summary to render.</param>
+    /// <returns>The plain-text rendering.</returns>
     public static string Render(IncidentSummary summary)
     {
         ArgumentNullException.ThrowIfNull(summary);
@@ -289,12 +333,16 @@ public static class IncidentSummaryRenderer
     }
 
     /// <summary>The rendering as UTF-8 bytes without a byte order mark.</summary>
+    /// <param name="summary">The summary to render.</param>
+    /// <returns>The UTF-8 bytes of the rendering.</returns>
     public static byte[] RenderBytes(IncidentSummary summary) => new UTF8Encoding(false).GetBytes(Render(summary));
 
     /// <summary>
     /// Escapes a value for one line of plain text: backslash, line breaks, tabs, control characters, bidirectional controls, line and
     /// paragraph separators and unpaired surrogates become visible escapes; long values are cut.
     /// </summary>
+    /// <param name="value">The value to escape. Null becomes an empty string.</param>
+    /// <returns>The escaped value.</returns>
     public static string Escape(string? value)
     {
         if (value is null)

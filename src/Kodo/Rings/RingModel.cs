@@ -20,9 +20,16 @@ public enum ReleaseRing
 /// <summary>The release channels. Doc 49 owns the channel policy; Kodo only needs the name to pick sensitivity.</summary>
 public enum ReleaseChannel
 {
+    /// <summary>The stable channel.</summary>
     Stable,
+
+    /// <summary>The beta channel.</summary>
     Beta,
+
+    /// <summary>The nightly channel.</summary>
     Nightly,
+
+    /// <summary>The long-term support channel.</summary>
     Lts,
 }
 
@@ -45,6 +52,7 @@ public sealed record RingOptions
     public const int MaxCombinedBasisPoints = 6000;
 
     /// <summary>Checks every value. A bad value throws.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A value is outside its allowed range.</exception>
     public void Validate()
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(CanaryBasisPoints, 1);
@@ -64,6 +72,13 @@ public static class ReleaseRingAssigner
     private const int _buckets = 10_000;
 
     /// <summary>The ring of one device. A small fleet may have an empty canary by chance; <see cref="AssignFleet"/> repairs that.</summary>
+    /// <param name="releaseId">The release id.</param>
+    /// <param name="deviceId">The device id.</param>
+    /// <param name="options">The ring sizes.</param>
+    /// <returns>The ring the device is in for this release.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The ring sizes are not valid.</exception>
+    /// <exception cref="ArgumentException"><paramref name="releaseId"/> or <paramref name="deviceId"/> is null or empty.</exception>
     public static ReleaseRing RingFor(string releaseId, string deviceId, RingOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -75,6 +90,12 @@ public static class ReleaseRingAssigner
     /// Assigns a whole fleet. When the fleet is not empty but the hash gave the canary nobody, the device with the lowest hash joins the
     /// canary, so a release always has a canary to watch. Duplicate device ids are counted once.
     /// </summary>
+    /// <param name="releaseId">The release id.</param>
+    /// <param name="deviceIds">The device ids of the fleet.</param>
+    /// <param name="options">The ring sizes.</param>
+    /// <returns>The ring of each device id, keyed by device id.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="deviceIds"/> or <paramref name="options"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The ring sizes are not valid.</exception>
     public static IReadOnlyDictionary<string, ReleaseRing> AssignFleet(string releaseId, IEnumerable<string> deviceIds, RingOptions options)
     {
         ArgumentNullException.ThrowIfNull(deviceIds);

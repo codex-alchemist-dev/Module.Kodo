@@ -7,20 +7,38 @@ namespace Cdax.Kodo.Responder;
 /// <summary>Where a run stands. The last four are final.</summary>
 public enum RunbookPhase
 {
+    /// <summary>The run is advancing through its steps.</summary>
     Running,
+
+    /// <summary>The run is waiting for an approval.</summary>
     AwaitingApproval,
+
+    /// <summary>The run finished and every step succeeded.</summary>
     Succeeded,
+
+    /// <summary>The run finished after its rollback steps ran.</summary>
     RolledBack,
+
+    /// <summary>The run finished because an approval was refused.</summary>
     Denied,
+
+    /// <summary>The run finished with a failure.</summary>
     Failed,
+
+    /// <summary>The run stopped and a person must act.</summary>
     NeedsHuman,
 }
 
 /// <summary>Which step list a run is in.</summary>
 public enum RunbookSection
 {
+    /// <summary>The precondition checks.</summary>
     Preconditions,
+
+    /// <summary>The main steps.</summary>
     Steps,
+
+    /// <summary>The rollback steps.</summary>
     Rollback,
 }
 
@@ -33,6 +51,29 @@ public sealed record RunbookApprovalRecord(string StepId, string ApprovalId);
 /// Everything a run needs to continue after a restart (section 16.2: replayable, and a restart must not repeat or skip a step).
 /// Persisted after each transition through <see cref="IRunbookStateStore"/>. Identifiers and counters only.
 /// </summary>
+/// <param name="Version">The state format version.</param>
+/// <param name="RunId">The run id.</param>
+/// <param name="RunbookId">The runbook id.</param>
+/// <param name="RunbookVersion">The runbook version the run started with.</param>
+/// <param name="Digest">The runbook digest the run was started against.</param>
+/// <param name="Phase">The current phase.</param>
+/// <param name="Cause">The cause of the end state, or null.</param>
+/// <param name="Section">The step list the run is in.</param>
+/// <param name="StepIndex">The index of the current step within <paramref name="Section"/>.</param>
+/// <param name="Attempts">The attempts made on the current step.</param>
+/// <param name="InFlight">True while a step is running.</param>
+/// <param name="NotBefore">The earliest time the next attempt may run, or null.</param>
+/// <param name="ApprovalRequestedAt">When the pending approval was requested, or null.</param>
+/// <param name="Gated">True when the run is held by an approval gate.</param>
+/// <param name="Tainted">True when the run has untrusted input.</param>
+/// <param name="ActionsAttempted">True once any action step has been attempted.</param>
+/// <param name="AfterRollback">The phase the run returns to after its rollback.</param>
+/// <param name="Starter">Who started the run.</param>
+/// <param name="Approvals">The approvals the run holds.</param>
+/// <param name="Inputs">The run's identifier inputs.</param>
+/// <param name="StartedAt">When the run started.</param>
+/// <param name="UpdatedAt">When the state last changed.</param>
+/// <param name="Sequence">The state sequence number. A save replaces the stored state only when this is higher.</param>
 public sealed record RunbookRunState(
     int Version,
     string RunId,
@@ -84,6 +125,9 @@ public static class RunbookRunStateCodec
     public const int MaxBytes = 256 * 1024;
 
     /// <summary>Encodes a state.</summary>
+    /// <param name="state">The state to encode.</param>
+    /// <returns>The state as UTF-8 JSON.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="state"/> is null.</exception>
     public static byte[] ToUtf8Bytes(RunbookRunState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -91,6 +135,9 @@ public static class RunbookRunStateCodec
     }
 
     /// <summary>Parses a saved state. False for oversized, malformed, wrong-version, unknown-member or out-of-range input.</summary>
+    /// <param name="utf8">The saved UTF-8 JSON.</param>
+    /// <param name="state">The parsed state when the result is true, otherwise null.</param>
+    /// <returns>True when the input parsed to a valid state.</returns>
     public static bool TryParse(ReadOnlySpan<byte> utf8, out RunbookRunState? state)
     {
         state = null;
@@ -130,6 +177,9 @@ public static class RunbookRunStateCodec
 public static class RunbookWebhook
 {
     /// <summary>The finished-event identifiers: run id, runbook id and the final phase word.</summary>
+    /// <param name="state">The finished run's state.</param>
+    /// <returns>The webhook envelope for the finished event.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="state"/> is null.</exception>
     public static Export.KodoWebhookEnvelope Finished(RunbookRunState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -163,6 +213,16 @@ public enum RunbookStepOutcome
 }
 
 /// <summary>What the runner is asked to do. The idempotency key is the same on every attempt of one step.</summary>
+/// <param name="RunId">The run.</param>
+/// <param name="RunbookId">The runbook.</param>
+/// <param name="StepId">The step.</param>
+/// <param name="Kind">The kind of step.</param>
+/// <param name="Operation">The operation to run.</param>
+/// <param name="Parameters">The step's parameters.</param>
+/// <param name="Inputs">The run's inputs.</param>
+/// <param name="IdempotencyKey">The key that stays the same on every attempt of this step.</param>
+/// <param name="Attempt">The attempt number.</param>
+/// <param name="Timeout">How long the runner may take.</param>
 public sealed record RunbookStepRequest(
     string RunId,
     string RunbookId,
@@ -176,9 +236,13 @@ public sealed record RunbookStepRequest(
     TimeSpan Timeout);
 
 /// <summary>The runner's answer. <paramref name="Detail"/> is a short code for the journal, not free text.</summary>
+/// <param name="Outcome">How the step ended.</param>
+/// <param name="Detail">A short code for the journal.</param>
 public sealed record RunbookStepResult(RunbookStepOutcome Outcome, string Detail);
 
 /// <summary>What a dry run would change, as identifier-safe lines.</summary>
+/// <param name="StepId">The step.</param>
+/// <param name="Summary">What the step would change.</param>
 public sealed record RunbookPreview(string StepId, string Summary);
 
 /// <summary>
@@ -188,9 +252,15 @@ public sealed record RunbookPreview(string StepId, string Summary);
 public interface IRunbookActionRunner
 {
     /// <summary>Runs one step.</summary>
+    /// <param name="request">The step to run.</param>
+    /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <returns>The step's result.</returns>
     ValueTask<RunbookStepResult> RunAsync(RunbookStepRequest request, CancellationToken cancellationToken);
 
     /// <summary>Shows what an action step would change, without changing it (the dry-run preview of one-click fixes).</summary>
+    /// <param name="request">The step to preview.</param>
+    /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <returns>The preview of the step.</returns>
     ValueTask<RunbookPreview> PreviewAsync(RunbookStepRequest request, CancellationToken cancellationToken);
 }
 
@@ -206,16 +276,37 @@ public sealed record RunbookJournalEntry(string RunId, long Sequence, DateTimeOf
 /// <summary>The journal entry kinds.</summary>
 public static class RunbookJournalKinds
 {
+    /// <summary>A run was started.</summary>
     public const string RunStarted = "run_started";
+
+    /// <summary>A start request was refused.</summary>
     public const string RunRefused = "run_refused";
+
+    /// <summary>A step started.</summary>
     public const string StepStarted = "step_started";
+
+    /// <summary>A step succeeded.</summary>
     public const string StepSucceeded = "step_succeeded";
+
+    /// <summary>A step failed.</summary>
     public const string StepFailed = "step_failed";
+
+    /// <summary>A step is being retried.</summary>
     public const string StepRetry = "step_retry";
+
+    /// <summary>An approval was requested.</summary>
     public const string ApprovalRequested = "approval_requested";
+
+    /// <summary>An approval was granted.</summary>
     public const string ApprovalGranted = "approval_granted";
+
+    /// <summary>An approval was denied.</summary>
     public const string ApprovalDenied = "approval_denied";
+
+    /// <summary>Rollback started.</summary>
     public const string RollbackStarted = "rollback_started";
+
+    /// <summary>The run finished.</summary>
     public const string RunFinished = "run_finished";
 }
 
@@ -226,6 +317,9 @@ public static class RunbookJournalKinds
 public interface IRunbookJournal
 {
     /// <summary>Appends one entry.</summary>
+    /// <param name="entry">The entry to append.</param>
+    /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <returns>A task that completes when the entry is appended.</returns>
     ValueTask AppendAsync(RunbookJournalEntry entry, CancellationToken cancellationToken);
 }
 
@@ -236,9 +330,15 @@ public interface IRunbookJournal
 public interface IRunbookStateStore
 {
     /// <summary>Loads a run, or null when none exists.</summary>
+    /// <param name="runId">The run to load.</param>
+    /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <returns>The stored state, or null when none exists.</returns>
     ValueTask<RunbookRunState?> LoadAsync(string runId, CancellationToken cancellationToken);
 
     /// <summary>Saves a run.</summary>
+    /// <param name="state">The state to save.</param>
+    /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <returns>A task that completes when the state is saved.</returns>
     ValueTask SaveAsync(RunbookRunState state, CancellationToken cancellationToken);
 }
 
@@ -259,6 +359,16 @@ public enum ApprovalDecision
 }
 
 /// <summary>An approval request for one step (doc 15). The digest binds an approval to exactly this step of this run.</summary>
+/// <param name="RunId">The run.</param>
+/// <param name="RunbookId">The runbook.</param>
+/// <param name="RunbookVersion">The runbook version.</param>
+/// <param name="StepId">The step.</param>
+/// <param name="Operation">The operation the step runs.</param>
+/// <param name="RequestDigest">The digest the answer must match.</param>
+/// <param name="Risk">The risk of the step.</param>
+/// <param name="RequireStepUp">True when a step-up check is required.</param>
+/// <param name="Tainted">True when the run has untrusted input.</param>
+/// <param name="RequiredControl">The control the starter must hold.</param>
 public sealed record ApprovalRequest(
     string RunId,
     string RunbookId,
@@ -272,6 +382,10 @@ public sealed record ApprovalRequest(
     string RequiredControl);
 
 /// <summary>An approval answer. It counts only when <paramref name="RequestDigest"/> matches the request, and, where step-up was asked, when it was satisfied.</summary>
+/// <param name="Decision">The gate's decision.</param>
+/// <param name="ApprovalId">The approval id.</param>
+/// <param name="RequestDigest">The digest of the request this answers.</param>
+/// <param name="StepUpSatisfied">True when the required step-up was satisfied.</param>
 public sealed record ApprovalResult(ApprovalDecision Decision, string ApprovalId, string RequestDigest, bool StepUpSatisfied);
 
 /// <summary>
@@ -281,6 +395,9 @@ public sealed record ApprovalResult(ApprovalDecision Decision, string ApprovalId
 public interface IApprovalGate
 {
     /// <summary>Asks for, or looks up, the approval of one step.</summary>
+    /// <param name="request">The approval request.</param>
+    /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <returns>The approval answer.</returns>
     ValueTask<ApprovalResult> RequestAsync(ApprovalRequest request, CancellationToken cancellationToken);
 }
 
