@@ -46,6 +46,20 @@ public sealed class CircuitBreakerTests
     }
 
     [Fact]
+    public void AWallClockStepDoesNotChangeTheCooldown()
+    {
+        var time = new SteppableWallClock();
+        var breaker = OpenBreaker(time);
+
+        // The wall clock jumps an hour forward (NTP step, resume from sleep); no monotonic time has passed.
+        time.StepWall(TimeSpan.FromHours(1));
+        Assert.Equal(BreakerState.Open, breaker.State);
+
+        time.Tick(TimeSpan.FromSeconds(60));
+        Assert.Equal(BreakerState.HalfOpen, breaker.State);
+    }
+
+    [Fact]
     public void CooldownMovesOpenToHalfOpen()
     {
         var time = new FakeTimeProvider();
@@ -150,7 +164,7 @@ public sealed class CircuitBreakerTests
         Assert.Equal(BreakerState.Open, breaker.State);
     }
 
-    private static CircuitBreaker OpenBreaker(FakeTimeProvider time)
+    private static CircuitBreaker OpenBreaker(TimeProvider time)
     {
         var breaker = new CircuitBreaker(timeProvider: time);
         for (var i = 0; i < CircuitBreaker.DefaultFailureThreshold; i++)
@@ -334,5 +348,22 @@ public sealed class CircuitBreakerTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0, 1, TimeSpan.FromSeconds(1)) }));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0.5, 0, TimeSpan.FromSeconds(1)) }));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0.5, 1, TimeSpan.Zero) }));
+    }
+
+    /// <summary>A clock whose wall time can step without the monotonic timestamp moving, which FakeTimeProvider cannot model.</summary>
+    private sealed class SteppableWallClock : TimeProvider
+    {
+        private long _ticks;
+        private TimeSpan _wallOffset;
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => _ticks;
+
+        public override DateTimeOffset GetUtcNow() => new DateTimeOffset(2026, 11, 30, 0, 0, 0, TimeSpan.Zero) + TimeSpan.FromTicks(_ticks) + _wallOffset;
+
+        public void StepWall(TimeSpan by) => _wallOffset += by;
+
+        public void Tick(TimeSpan by) => _ticks += by.Ticks;
     }
 }

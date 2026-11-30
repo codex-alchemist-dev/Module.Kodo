@@ -70,7 +70,8 @@ public sealed class Bulkhead : IDisposable
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         try
         {
-            Task<ProbeResult> work = RunProbeAsync(probe, budget.Token);
+            // Task.Run: a probe that blocks before its first await must not hold the caller past the timeout.
+            Task<ProbeResult> work = Task.Run(() => RunProbeAsync(probe, budget.Token), CancellationToken.None);
             Task deadline = Task.Delay(timeout, _timeProvider, budget.Token);
             Task finished = await Task.WhenAny(work, deadline).ConfigureAwait(false);
             if (finished == work)

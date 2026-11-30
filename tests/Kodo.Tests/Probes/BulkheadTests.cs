@@ -33,6 +33,29 @@ public sealed class BulkheadTests
     }
 
     [Fact]
+    public async Task AProbeThatBlocksSynchronouslyStillTimesOut()
+    {
+        var time = new FakeTimeProvider();
+        var bulkhead = new Bulkhead("blocking", maxConcurrency: 1, timeProvider: time);
+        using var release = new ManualResetEventSlim();
+
+        Task<ProbeResult> running = bulkhead.RunAsync(
+            _ =>
+            {
+                release.Wait(TimeSpan.FromSeconds(30), CancellationToken.None);
+                return Task.FromResult(ProbeResult.Green());
+            },
+            TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        // The call returned to us without waiting for the probe, so the deadline can be advanced.
+        time.Advance(TimeSpan.FromSeconds(10));
+        ProbeResult result = await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        release.Set();
+
+        Assert.Equal(ProbeCauses.Timeout, result.Cause);
+    }
+
+    [Fact]
     public async Task TimeoutReturnsUnknownWithCauseTimeoutAndReleasesTheSlot()
     {
         var time = new FakeTimeProvider();
