@@ -22,6 +22,16 @@ public interface ISlotWriter
     void WriteSlotFile(string slotId, string relativePath, ReadOnlyMemory<byte> bytes);
 }
 
+/// <summary>
+/// An optional hold on the apply path, for a host that must stop updates (for example while an incident is open). Asked before a build
+/// is staged and again before the pointer swap. A non-null answer is the reason code; the apply stops and the active slot is untouched.
+/// </summary>
+public interface ISlotApplyGuard
+{
+    /// <summary>Null when applying may go ahead, else a short reason code.</summary>
+    string? Refusal();
+}
+
 /// <summary>A built runtime: the files a new slot will hold, produced by the host's build step (for example a server built with a new module set).</summary>
 public sealed record SlotBuild(string Version, string BuildId, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> Files);
 
@@ -34,12 +44,17 @@ public sealed record SlotApplyResult(PromotionOutcome Outcome, string? TargetSlo
 /// which verifies it, swaps, runs probation and rolls back on failure. The active slot is never written. A refused or failed
 /// stage leaves the active pointer exactly as it was.
 /// </summary>
-public sealed class SlotApplier(ISentinelFileStore files, ISlotWriter writer, IRuntimeSigner signer, SlotSwitcher switcher)
+public sealed class SlotApplier(ISentinelFileStore files, ISlotWriter writer, IRuntimeSigner signer, SlotSwitcher switcher, ISlotApplyGuard? guard = null)
 {
     /// <summary>Stages <paramref name="build"/> into the inactive slot and promotes it.</summary>
     public async Task<SlotApplyResult> ApplyAsync(SlotBuild build, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(build);
+        if (guard?.Refusal() is { } held)
+        {
+            return new SlotApplyResult(PromotionOutcome.Rejected, null, held);
+        }
+
         string? target = InactiveSlot();
         if (target is null)
         {
@@ -52,6 +67,12 @@ public sealed class SlotApplier(ISentinelFileStore files, ISlotWriter writer, IR
         }
 
         byte[] candidate = Stage(target, build);
+        if (guard?.Refusal() is { } heldBeforeSwap)
+        {
+            // Staged but not promoted: the inactive slot holds the build, the pointer has not moved (doc 46 6.3).
+            return new SlotApplyResult(PromotionOutcome.Rejected, target, heldBeforeSwap);
+        }
+
         PromotionOutcome outcome = await switcher.PromoteAsync(candidate, cancellationToken).ConfigureAwait(false);
         return new SlotApplyResult(outcome, target, null);
     }
