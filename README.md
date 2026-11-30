@@ -48,7 +48,7 @@ KodoStatusSnapshotDto? decoded = KodoWireCodec.DecodeSnapshot(json);
 
 ## Build and test
 
-Targets .NET 11 (see `global.json`). CI also builds and tests on .NET 10 (LTS) and .NET 12 preview (advisory).
+Targets .NET 11 (current stable, see `global.json`). CI also builds and tests on the .NET 12 preview (advisory).
 
 ```
 dotnet build Module.Kodo.slnx -c Release
