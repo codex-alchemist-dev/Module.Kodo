@@ -15,7 +15,7 @@ public sealed class ModuleManifestLoader
 
     /// <summary>Creates a loader that verifies RSA PKCS#1 SHA-256 signatures, like the runtime manifest.</summary>
     public ModuleManifestLoader(RuntimeTrustRoot trust, ModuleProbeCatalogue catalogue)
-        : this(trust, catalogue, [new RsaPkcs1Sha256Verifier()])
+        : this(trust, catalogue, [new RsaPkcs1Sha256Verifier(), new EcdsaP256Sha256Verifier()])
     {
     }
 

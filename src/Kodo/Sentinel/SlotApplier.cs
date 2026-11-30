@@ -12,6 +12,30 @@ public interface IRuntimeSigner
     string Sign(ReadOnlySpan<byte> message);
 }
 
+/// <summary>
+/// The async form of <see cref="IRuntimeSigner"/>, for a signer whose key sits behind an async service (the Identity Service's update key).
+/// Same contract: the private key never enters Kodo, and the signature is in the algorithm the trust root names for <see cref="KeyId"/>.
+/// </summary>
+public interface IAsyncRuntimeSigner
+{
+    /// <summary>The id of the trusted key that verifies what this signer signs.</summary>
+    string KeyId { get; }
+
+    /// <summary>The base64 signature over <paramref name="message"/>. Throws when the key service refuses; nothing is staged then.</summary>
+    ValueTask<string> SignAsync(ReadOnlyMemory<byte> message, CancellationToken cancellationToken);
+}
+
+/// <summary>Adapts a synchronous <see cref="IRuntimeSigner"/> to <see cref="IAsyncRuntimeSigner"/>.</summary>
+public sealed class SyncRuntimeSignerAdapter(IRuntimeSigner inner) : IAsyncRuntimeSigner
+{
+    /// <inheritdoc />
+    public string KeyId => inner.KeyId;
+
+    /// <inheritdoc />
+    public ValueTask<string> SignAsync(ReadOnlyMemory<byte> message, CancellationToken cancellationToken) =>
+        ValueTask.FromResult(inner.Sign(message.Span));
+}
+
 /// <summary>Writes the files of a slot that is not active. Used only for the inactive slot, never for the one that is running.</summary>
 public interface ISlotWriter
 {
@@ -41,34 +65,52 @@ public sealed record SlotApplyResult(PromotionOutcome Outcome, string? TargetSlo
 /// <summary>A build written into the inactive slot, with the signed candidate pointer that selects it. Nothing has been promoted yet.</summary>
 public sealed record StagedSlot(string TargetSlot, byte[] CandidatePointer);
 
+/// <summary>The outcome of <see cref="SlotStager.StageAsync"/>: a staged slot, or the reason nothing was staged.</summary>
+public sealed record StageResult(StagedSlot? Slot, string? Reason);
+
 /// <summary>
 /// The staging half of an update (doc 46 sections 6.1 and 6.3): writes a build into the inactive slot, lists and signs its manifest, and signs
 /// the candidate pointer. It never moves the active pointer. A host that does not run the switcher (the sentinel does) stages here and hands
 /// the candidate pointer to the sentinel to promote.
 /// </summary>
-public sealed class SlotStager(ISentinelFileStore files, ISlotWriter writer, IRuntimeSigner signer, ISlotApplyGuard? guard = null)
+public sealed class SlotStager(ISentinelFileStore files, ISlotWriter writer, IAsyncRuntimeSigner signer, ISlotApplyGuard? guard = null)
 {
-    /// <summary>Stages <paramref name="build"/>. Returns null with <paramref name="reason"/> set when the guard holds or the build or the active pointer is unusable.</summary>
+    /// <summary>Creates a stager over a synchronous signer.</summary>
+    public SlotStager(ISentinelFileStore files, ISlotWriter writer, IRuntimeSigner signer, ISlotApplyGuard? guard = null)
+        : this(files, writer, new SyncRuntimeSignerAdapter(signer), guard)
+    {
+    }
+
+    /// <summary>
+    /// Stages <paramref name="build"/> with a synchronous signer. Returns null with <paramref name="reason"/> set when the guard holds or the
+    /// build or the active pointer is unusable. Use <see cref="StageAsync"/> with an async signer.
+    /// </summary>
     public StagedSlot? Stage(SlotBuild build, out string? reason)
     {
+        StageResult result = StageAsync(build, CancellationToken.None).AsTask().GetAwaiter().GetResult();
+        reason = result.Reason;
+        return result.Slot;
+    }
+
+    /// <summary>Stages <paramref name="build"/>. The slot is null and the reason set when the guard holds or the build or the active pointer is unusable.</summary>
+    public async ValueTask<StageResult> StageAsync(SlotBuild build, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(build);
-        reason = guard?.Refusal();
+        string? reason = guard?.Refusal();
         if (reason is not null)
         {
-            return null;
+            return new StageResult(null, reason);
         }
 
         string? target = InactiveSlot();
         if (target is null)
         {
-            reason = "the active pointer is missing or names no known slot";
-            return null;
+            return new StageResult(null, "the active pointer is missing or names no known slot");
         }
 
         if (build.Files.Count == 0 || build.Files.ContainsKey(SentinelLayout.ManifestFileName))
         {
-            reason = "the build has no files, or supplies its own manifest";
-            return null;
+            return new StageResult(null, "the build has no files, or supplies its own manifest");
         }
 
         writer.ClearSlot(target);
@@ -81,13 +123,13 @@ public sealed class SlotStager(ISentinelFileStore files, ISlotWriter writer, IRu
         }
 
         var manifest = new RuntimeManifest(build.Version, target, build.BuildId, entries);
-        string manifestSignature = signer.Sign(RuntimeManifestCodec.CanonicalizeManifest(manifest));
+        string manifestSignature = await signer.SignAsync(RuntimeManifestCodec.CanonicalizeManifest(manifest), cancellationToken).ConfigureAwait(false);
         byte[] envelope = RuntimeManifestCodec.EncodeEnvelope(new SignedRuntimeManifest(manifest, signer.KeyId, manifestSignature));
         writer.WriteSlotFile(target, SentinelLayout.ManifestFileName, envelope);
 
-        var body = new SlotPointerBody(target, RuntimeManifestCodec.Sha256Hex(envelope));
-        string pointerSignature = signer.Sign(RuntimeManifestCodec.CanonicalizePointerBody(body));
-        return new StagedSlot(target, RuntimeManifestCodec.EncodePointer(new SlotPointer(body.SlotId, body.ManifestSha256, signer.KeyId, pointerSignature)));
+        var pointerBody = new SlotPointerBody(target, RuntimeManifestCodec.Sha256Hex(envelope));
+        string pointerSignature = await signer.SignAsync(RuntimeManifestCodec.CanonicalizePointerBody(pointerBody), cancellationToken).ConfigureAwait(false);
+        return new StageResult(new StagedSlot(target, RuntimeManifestCodec.EncodePointer(new SlotPointer(pointerBody.SlotId, pointerBody.ManifestSha256, signer.KeyId, pointerSignature))), null);
     }
 
     private string? InactiveSlot()
@@ -109,18 +151,24 @@ public sealed class SlotStager(ISentinelFileStore files, ISlotWriter writer, IRu
 /// The guard is asked before staging and again before the swap. The active slot is never written, and a refused stage leaves the active
 /// pointer exactly as it was.
 /// </summary>
-public sealed class SlotApplier(ISentinelFileStore files, ISlotWriter writer, IRuntimeSigner signer, SlotSwitcher switcher, ISlotApplyGuard? guard = null)
+public sealed class SlotApplier(ISentinelFileStore files, ISlotWriter writer, IAsyncRuntimeSigner signer, SlotSwitcher switcher, ISlotApplyGuard? guard = null)
 {
     private readonly SlotStager _stager = new(files, writer, signer, guard);
+
+    /// <summary>Creates an applier over a synchronous signer.</summary>
+    public SlotApplier(ISentinelFileStore files, ISlotWriter writer, IRuntimeSigner signer, SlotSwitcher switcher, ISlotApplyGuard? guard = null)
+        : this(files, writer, new SyncRuntimeSignerAdapter(signer), switcher, guard)
+    {
+    }
 
     /// <summary>Stages <paramref name="build"/> into the inactive slot and promotes it.</summary>
     public async Task<SlotApplyResult> ApplyAsync(SlotBuild build, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(build);
-        StagedSlot? staged = _stager.Stage(build, out string? reason);
-        if (staged is null)
+        StageResult stage = await _stager.StageAsync(build, cancellationToken).ConfigureAwait(false);
+        if (stage.Slot is not { } staged)
         {
-            return new SlotApplyResult(PromotionOutcome.Rejected, null, reason);
+            return new SlotApplyResult(PromotionOutcome.Rejected, null, stage.Reason);
         }
 
         if (guard?.Refusal() is { } heldBeforeSwap)

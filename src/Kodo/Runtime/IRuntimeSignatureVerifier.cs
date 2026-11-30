@@ -50,3 +50,43 @@ public sealed class RsaPkcs1Sha256Verifier : IRuntimeSignatureVerifier
         }
     }
 }
+
+/// <summary>
+/// ECDSA over NIST P-256 with SHA-256, the algorithm of Identity's built-in signing key (doc 14, PROPOSED). The public key is
+/// SubjectPublicKeyInfo DER and the signature is IEEE P1363 (<c>r || s</c>, 64 bytes). Any other curve is rejected.
+/// </summary>
+public sealed class EcdsaP256Sha256Verifier : IRuntimeSignatureVerifier
+{
+    /// <summary>The name a trust root uses for this algorithm.</summary>
+    public const string AlgorithmName = "ecdsa-p256-sha256";
+
+    private const int _signatureLength = 64;
+
+    /// <inheritdoc />
+    public string Algorithm => AlgorithmName;
+
+    /// <inheritdoc />
+    public bool Verify(ReadOnlySpan<byte> message, ReadOnlySpan<byte> signature, ReadOnlySpan<byte> publicKey)
+    {
+        if (signature.Length != _signatureLength)
+        {
+            return false;
+        }
+
+        try
+        {
+            using ECDsa ecdsa = ECDsa.Create();
+            ecdsa.ImportSubjectPublicKeyInfo(publicKey, out _);
+            if (ecdsa.KeySize != 256 || ecdsa.ExportParameters(false).Curve.Oid.Value != ECCurve.NamedCurves.nistP256.Oid.Value)
+            {
+                return false;
+            }
+
+            return ecdsa.VerifyData(message, signature, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
+        }
+        catch (CryptographicException)
+        {
+            return false;
+        }
+    }
+}
