@@ -1,4 +1,5 @@
 using System.Text;
+using Cdax.Core;
 using Cdax.Kodo.Incidents;
 using Cdax.Kodo.Journal;
 using Cdax.Kodo.Responder;
@@ -14,11 +15,11 @@ public sealed class IncidentSummaryTests
     {
         IncidentTransition[] all =
         [
-            new(0, IncidentPhase.Opened, IncidentPhase.Frozen, _t0.AddSeconds(5), "kodo", "freeze_applied", null),
-            new(1, IncidentPhase.Frozen, IncidentPhase.Investigating, _t0.AddMinutes(1), "owner", "looking", null),
-            new(2, IncidentPhase.Investigating, IncidentPhase.Recovering, _t0.AddMinutes(2), "owner", "run_started", null),
-            new(3, IncidentPhase.Recovering, IncidentPhase.Resolved, _t0.AddMinutes(9), "owner", "green", null),
-            new(4, IncidentPhase.Resolved, IncidentPhase.Closed, _t0.AddMinutes(10), "owner", "confirmed", "ap-1"),
+            new(0, IncidentPhase.Opened, IncidentPhase.Frozen, _t0.AddSeconds(5), Principal.System("kodo"), "freeze_applied", null),
+            new(1, IncidentPhase.Frozen, IncidentPhase.Investigating, _t0.AddMinutes(1), Principal.User("owner"), "looking", null),
+            new(2, IncidentPhase.Investigating, IncidentPhase.Recovering, _t0.AddMinutes(2), Principal.User("owner"), "run_started", null),
+            new(3, IncidentPhase.Recovering, IncidentPhase.Resolved, _t0.AddMinutes(9), Principal.User("owner"), "green", null),
+            new(4, IncidentPhase.Resolved, IncidentPhase.Closed, _t0.AddMinutes(10), Principal.User("owner"), "confirmed", "ap-1"),
         ];
         int count = phase switch
         {
@@ -31,7 +32,7 @@ public sealed class IncidentSummaryTests
         };
 
         return new IncidentRecord(
-            1, 3, "inc-000003", AlertSeverity.Critical, IncidentTrigger.CriticalProbeRed, "host.disk.free:data", "Data disk full", "kodo", "auto_trigger",
+            1, 3, "inc-000003", AlertSeverity.Critical, IncidentTrigger.CriticalProbeRed, "host.disk.free:data", "Data disk full", Principal.System("kodo"), "auto_trigger",
             _t0, phase, ["host"], ["host.disk.free:data"], [], [new IncidentRunLink("inc-000003-r1", "fix.disk_space", RunbookPhase.Succeeded)],
             all.Take(count).ToList(), true, phase == IncidentPhase.Closed, "ab12", 5, _t0, 9);
     }
@@ -86,9 +87,9 @@ public sealed class IncidentSummaryTests
         IncidentSummary summary = IncidentSummaryBuilder.Build(Input(), _lookBack);
 
         Assert.Equal(summary.Timeline.OrderBy(e => e.At).Select(e => e.At), summary.Timeline.Select(e => e.At));
-        Assert.Contains(summary.Timeline, e => e is { Source: SummarySource.Incident, Kind: "opened", Actor: "kodo" });
-        Assert.Contains(summary.Timeline, e => e is { Source: SummarySource.Incident, Kind: "recovering_to_resolved", Actor: "owner", Detail: "green" });
-        Assert.Contains(summary.Timeline, e => e is { Source: SummarySource.Runbook, Kind: "step_started", Detail: "step=fix" });
+        Assert.Contains(summary.Timeline, e => e is { Source: SummarySource.Incident, Kind: "opened", Actor: { Id: "kodo" } });
+        Assert.Contains(summary.Timeline, e => e is { Source: SummarySource.Incident, Kind: "recovering_to_resolved", Actor: { Id: "owner" }, Detail: "green" });
+        Assert.Contains(summary.Timeline, e => e is { Source: SummarySource.Runbook, Kind: "step_started", Actor: null } && e.Detail is not null && e.Detail.EndsWith("step=fix", StringComparison.Ordinal));
         Assert.Equal(5, summary.Facts.TransitionCount);
         Assert.Equal(3, summary.Facts.RunEntryCount);
         Assert.Equal(_t0.AddMinutes(10), summary.ClosedAt);
@@ -151,7 +152,7 @@ public sealed class IncidentSummaryTests
     {
         string hostile = "kind\nFORGED 2026-01-01T00:00:00Z by root\r\u001b[31m\u202Eevil\u2028tab\there\\end";
         List<JournalRecord> journal = [JournalChain.Create(0, _t0, hostile, [1], JournalChain.GenesisHash())];
-        IncidentRecord incident = Incident() with { Cause = "a:b", Opener = "owner" };
+        IncidentRecord incident = Incident() with { Cause = "a:b", Opener = Principal.User("owner") };
         IncidentSummaryInput input = Input(incident, journal) with
         {
             RunEntries = [new RunbookJournalEntry("run1", 0, _t0, hostile, hostile, hostile)],

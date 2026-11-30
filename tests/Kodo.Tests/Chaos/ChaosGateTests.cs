@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Chaos;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Incidents;
@@ -12,13 +13,13 @@ public sealed class ChaosGateTests
     private static readonly ChaosSettings _on = new() { Enabled = true };
 
     private static ChaosExperiment Experiment(string id = "exp-1", int blast = 10, TimeSpan? duration = null, TimeSpan? abortWithin = null) =>
-        new(id, ChaosFault.KillModule, KodoState.Degraded, TimeSpan.FromMinutes(2), duration ?? TimeSpan.FromMinutes(5), blast, abortWithin ?? TimeSpan.FromSeconds(5), [ChaosAbortCondition.OwnerAbort]);
+        new(id, ChaosActionId.KillModule, KodoState.Degraded, TimeSpan.FromMinutes(2), duration ?? TimeSpan.FromMinutes(5), blast, abortWithin ?? TimeSpan.FromSeconds(5), [ChaosAbortCondition.OwnerAbort]);
 
     private static ChaosPlan Plan(string target = "sandbox:clone-1", params ChaosExperiment[] experiments) =>
         new("plan-1", target, experiments.Length == 0 ? [Experiment()] : experiments);
 
     private static ChaosRequest Request(ChaosPlan? plan = null, bool permission = true, DateTimeOffset? stepUp = null, string actor = "owner") =>
-        new(actor, permission, stepUp ?? _now.AddMinutes(-1), plan ?? Plan());
+        new(new PrincipalAction(Principal.User(actor)), permission, stepUp ?? _now.AddMinutes(-1), plan ?? Plan());
 
     private static ChaosDecision Decide(ChaosRequest? request = null, ChaosSettings? settings = null, IncidentRecord? incident = null, KodoObservation? observation = null, bool unknownState = false) =>
         ChaosGate.Evaluate(settings ?? _on, request ?? Request(), incident, unknownState ? null : observation ?? new KodoObservation(), _now);
@@ -47,7 +48,7 @@ public sealed class ChaosGateTests
     public void PermissionAndFreshStepUpAreBothRequired()
     {
         Assert.Contains(ChaosCauses.NoPermission, Decide(Request(permission: false)).Codes);
-        Assert.Contains(ChaosCauses.StepUpMissing, ChaosGate.Evaluate(_on, new ChaosRequest("o", true, null, Plan()), null, new KodoObservation(), _now).Codes);
+        Assert.Contains(ChaosCauses.StepUpMissing, ChaosGate.Evaluate(_on, new ChaosRequest(new PrincipalAction(Principal.User("o")), true, null, Plan()), null, new KodoObservation(), _now).Codes);
         Assert.Contains(ChaosCauses.StepUpStale, Decide(Request(stepUp: _now.AddMinutes(-6))).Codes);
         Assert.Contains(ChaosCauses.StepUpStale, Decide(Request(stepUp: _now.AddMinutes(1))).Codes);
     }
@@ -173,15 +174,15 @@ public sealed class ChaosGateTests
         Assert.Equal(ChaosTargetClass.Sandbox, a.TargetClass);
         Assert.True(a.Allowed);
 
-        ChaosRequest hostile = Request(new ChaosPlan("p\nq", "prod secret=hunter2", [Experiment()]), actor: "someone with spaces");
+        ChaosRequest hostile = Request(new ChaosPlan("p\nq", "prod secret=hunter2", [Experiment()]), actor: "someone-else");
         ChaosAuditRecord r = ChaosAuditRecord.Create(_on, hostile, Decide(hostile), _now);
-        Assert.Equal(ChaosAuditRecord.Redacted, r.ActorId);
+        Assert.Equal("user:someone-else", r.Actor?.ToString());
         Assert.Equal(ChaosAuditRecord.Redacted, r.PlanId);
         Assert.Equal(ChaosAuditRecord.Redacted, r.TargetId);
         Assert.False(r.Allowed);
         Assert.NotEqual(a.Digest, r.Digest);
 
         ChaosAuditRecord none = ChaosAuditRecord.Create(_on, null, new ChaosDecision(false, [ChaosCauses.PlanInvalid]), _now);
-        Assert.Equal(ChaosAuditRecord.Redacted, none.ActorId);
+        Assert.Null(none.Actor);
     }
 }

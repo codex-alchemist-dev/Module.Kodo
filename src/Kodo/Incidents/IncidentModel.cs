@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Export;
 using Cdax.Kodo.Responder;
 
@@ -49,10 +50,10 @@ public enum IncidentTrigger
 /// <param name="From">The phase left.</param>
 /// <param name="To">The phase entered.</param>
 /// <param name="At">When.</param>
-/// <param name="Actor">Who, as an identifier. <c>kodo</c> for the system.</param>
+/// <param name="Actor">Who. <c>system:kodo</c> for the system.</param>
 /// <param name="Reason">Why, as an identifier code.</param>
 /// <param name="ApprovalId">The approval gate's id for transitions that need one, otherwise null.</param>
-public sealed record IncidentTransition(int Index, IncidentPhase From, IncidentPhase To, DateTimeOffset At, string Actor, string Reason, string? ApprovalId);
+public sealed record IncidentTransition(int Index, IncidentPhase From, IncidentPhase To, DateTimeOffset At, Principal Actor, string Reason, string? ApprovalId);
 
 /// <summary>A runbook the incident suggests. <paramref name="Available"/> is false when the catalogue does not hold a signed copy yet.</summary>
 /// <param name="RunbookId">The runbook's id.</param>
@@ -101,7 +102,7 @@ public sealed record IncidentRecord(
     IncidentTrigger Trigger,
     string Cause,
     string Title,
-    string Opener,
+    Principal Opener,
     string OpenReason,
     DateTimeOffset OpenedAt,
     IncidentPhase Phase,

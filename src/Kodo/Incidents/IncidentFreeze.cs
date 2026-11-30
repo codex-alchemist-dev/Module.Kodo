@@ -14,8 +14,8 @@ public enum FrozenAction
     /// <summary>A configuration change. Allowed only for keys on the incident allowlist.</summary>
     ConfigChange,
 
-    /// <summary>An agent's high-impact action (doc 15's kill switch scope <c>incident</c>).</summary>
-    AgentHighImpact,
+    /// <summary>A high-impact action by an automated actor (the kill switch scope <c>incident</c>).</summary>
+    AutomatedHighImpact,
 
     /// <summary>A person starts a runbook. Allowed only for the incident's own runbooks.</summary>
     RunbookStart,

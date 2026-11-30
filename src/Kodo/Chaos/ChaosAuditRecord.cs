@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Cdax.Core;
 using Cdax.Kodo.Export;
 
 namespace Cdax.Kodo.Chaos;
@@ -11,7 +12,7 @@ namespace Cdax.Kodo.Chaos;
 /// </summary>
 /// <param name="Version">The record version, 1.</param>
 /// <param name="DecidedAt">When the gate decided.</param>
-/// <param name="ActorId">Who asked.</param>
+/// <param name="Actor">Who asked, or null when the request was missing.</param>
 /// <param name="PlanId">The plan.</param>
 /// <param name="TargetId">The target.</param>
 /// <param name="TargetClass">How the target was classified.</param>
@@ -21,7 +22,7 @@ namespace Cdax.Kodo.Chaos;
 public sealed record ChaosAuditRecord(
     int Version,
     DateTimeOffset DecidedAt,
-    string ActorId,
+    PrincipalAction? Actor,
     string PlanId,
     string TargetId,
     ChaosTargetClass TargetClass,
@@ -37,7 +38,7 @@ public sealed record ChaosAuditRecord(
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(decision);
-        string actor = Safe(request?.ActorId);
+        PrincipalAction? actor = request?.Actor;
         string plan = Safe(request?.Plan?.Id);
         string target = Safe(request?.Plan?.TargetId);
         ChaosTargetClass targetClass = ChaosTargetClassifier.Classify(request?.Plan?.TargetId, settings.KnownProductionIds);
@@ -46,7 +47,7 @@ public sealed record ChaosAuditRecord(
             '\n',
             "chaos.audit.v1",
             decidedAt.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-            actor,
+            actor?.ToString() ?? Redacted,
             plan,
             target,
             targetClass.ToString(),

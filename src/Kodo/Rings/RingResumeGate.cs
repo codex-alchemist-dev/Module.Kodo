@@ -1,14 +1,15 @@
 using System.Security.Cryptography;
 using System.Text;
+using Cdax.Core;
 using Cdax.Kodo.Responder;
 
 namespace Cdax.Kodo.Rings;
 
 /// <summary>What the person resuming a halted ring asks for. It carries the halt decision, so the approval is for exactly the signals that were shown.</summary>
 /// <param name="Decision">The halt decision being overridden.</param>
-/// <param name="Requester">Who asks, as an identifier.</param>
+/// <param name="Requester">Who asks.</param>
 /// <param name="GrantedControls">The controls the requester holds (doc 48 answers; the gate only checks the name).</param>
-public sealed record RingResumeRequest(RingHaltDecision Decision, string Requester, IReadOnlySet<string> GrantedControls);
+public sealed record RingResumeRequest(RingHaltDecision Decision, Principal Requester, IReadOnlySet<string> GrantedControls);
 
 /// <summary>The answer to a resume request. Identifiers only, so it can be journalled and audited with the decision.</summary>
 /// <param name="Resumed">True only when the resume was explicitly approved with step-up.</param>
@@ -59,7 +60,7 @@ public sealed class ApprovalRingResumeGate : IRingResumeGate
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(request.Decision);
         string digest = request.Decision.Digest;
-        if (string.IsNullOrEmpty(request.Requester) || request.GrantedControls is null
+        if (request.Requester is null || request.GrantedControls is null
             || !request.GrantedControls.Contains(KodoControls.RunbookApprove))
         {
             return Refuse("missing_control", digest);

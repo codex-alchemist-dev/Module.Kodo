@@ -6,7 +6,7 @@ namespace Cdax.Kodo.Tests.Manifest;
 
 public sealed class ModuleManifestLoaderTests
 {
-    private static readonly IReadOnlySet<string> _allApproved = new HashSet<string>(StringComparer.Ordinal) { "db.read:gc", "db.write:gc", "kodo.observe" };
+    private static readonly IReadOnlySet<string> _allApproved = new HashSet<string>(StringComparer.Ordinal) { "db.read:orders", "db.write:orders", "kodo.observe" };
 
     [Fact]
     public void SignedValidManifestNeedsOwnerApprovalForEveryPermission()
@@ -16,7 +16,7 @@ public sealed class ModuleManifestLoaderTests
         Assert.Equal(ModuleLoadOutcome.NeedsOwnerApproval, decision.Outcome);
         Assert.Equal("gc", decision.ModuleId);
         Assert.Empty(decision.Problems);
-        Assert.Equal(["db.read:gc", "db.write:gc", "kodo.observe"], decision.PermissionsNeedingApproval);
+        Assert.Equal(["db.read:orders", "db.write:orders", "kodo.observe"], decision.PermissionsNeedingApproval);
         Assert.NotNull(decision.ManifestDigest);
         Assert.Equal(64, decision.ManifestDigest!.Length);
     }
@@ -44,12 +44,12 @@ public sealed class ModuleManifestLoaderTests
     [Fact]
     public void OnlyTheUnapprovedPermissionsArePending()
     {
-        IReadOnlySet<string> approved = new HashSet<string>(StringComparer.Ordinal) { "db.read:gc" };
+        IReadOnlySet<string> approved = new HashSet<string>(StringComparer.Ordinal) { "db.read:orders" };
 
         ModuleLoadDecision decision = ManifestTestData.EvaluateSigned(ManifestTestData.Valid(), approved);
 
         Assert.Equal(ModuleLoadOutcome.NeedsOwnerApproval, decision.Outcome);
-        Assert.Equal(["db.write:gc", "kodo.observe"], decision.PermissionsNeedingApproval);
+        Assert.Equal(["db.write:orders", "kodo.observe"], decision.PermissionsNeedingApproval);
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class ModuleManifestLoaderTests
     public void TamperedContentFailsTheSignature()
     {
         ModuleManifest signed = ManifestTestData.Sign(ManifestTestData.Valid());
-        ModuleManifest tampered = signed with { Permissions = ["db.read:gc", "db.write:gc", "kodo.observe", "db.write:secrets"] };
+        ModuleManifest tampered = signed with { Permissions = ["db.read:orders", "db.write:orders", "kodo.observe", "db.write:secrets"] };
 
         ModuleLoadDecision decision = ManifestTestData.Evaluate(tampered);
 

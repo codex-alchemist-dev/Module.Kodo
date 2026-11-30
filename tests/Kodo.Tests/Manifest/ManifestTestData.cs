@@ -20,7 +20,7 @@ internal static class ManifestTestData
         new ModuleManifestHealth("builtin", "builtin", new ModuleManifestSelfTest(2000, 30000, "daily")),
         ["gc.notify_listener", "gc.append_latency", "gc.event_gaps"],
         ["runbooks/gc-notify-restart.json"],
-        ["db.read:gc", "db.write:gc", "kodo.observe"],
+        ["db.read:orders", "db.write:orders", "kodo.observe"],
         null);
 
     public static ModuleManifest Sign(ModuleManifest manifest, RSA? key = null, string keyId = RuntimeTestSigning.KeyId, string alg = RsaPkcs1Sha256Verifier.AlgorithmName)

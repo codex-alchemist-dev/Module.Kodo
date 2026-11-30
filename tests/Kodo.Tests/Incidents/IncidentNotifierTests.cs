@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Incidents;
 using Cdax.Kodo.Responder;
 
@@ -98,7 +99,7 @@ public sealed class IncidentNotifierTests
     {
         IncidentHarness h = new(withNotifier: true);
         IncidentRecord record = new(
-            1, 7, "inc-000007", AlertSeverity.Warning, IncidentTrigger.Manual, "host.disk.free:data", "t", "owner", "r", DateTimeOffset.UnixEpoch,
+            1, 7, "inc-000007", AlertSeverity.Warning, IncidentTrigger.Manual, "host.disk.free:data", "t", Principal.User("owner"), "r", DateTimeOffset.UnixEpoch,
             IncidentPhase.Frozen, [], [], [], [], [], false, false, null, 0, DateTimeOffset.UnixEpoch, 0);
 
         foreach (IncidentNotice notice in Enum.GetValues<IncidentNotice>())

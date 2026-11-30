@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Responder;
 using Cdax.Kodo.Runtime;
@@ -71,7 +72,7 @@ internal static class ResponderTestKit
     {
         RunbookDefinition d = definition ?? Demo();
         return new RunbookStartRequest(
-            runId, d.Id, d.Version, null, "owner", new HashSet<string>(StringComparer.Ordinal) { KodoControls.RunbookRun },
+            runId, d.Id, d.Version, null, Principal.User("owner"), new HashSet<string>(StringComparer.Ordinal) { KodoControls.RunbookRun },
             new Dictionary<string, string>(StringComparer.Ordinal), tainted, state);
     }
 }

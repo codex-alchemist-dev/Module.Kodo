@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Cdax.Core;
 
 namespace Cdax.Kodo.Incidents;
 
@@ -12,7 +13,8 @@ namespace Cdax.Kodo.Incidents;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.Never,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    UseStringEnumConverter = true)]
+    UseStringEnumConverter = true,
+    Converters = [typeof(Cdax.Kodo.PrincipalJsonConverter)])]
 [JsonSerializable(typeof(IncidentRecord))]
 [JsonSerializable(typeof(EvidenceManifest))]
 [JsonSerializable(typeof(IncidentSummary))]
@@ -106,7 +108,7 @@ public static class IncidentCodec
             || !string.Equals(r.Id, IncidentRecord.IdFor(r.Number), StringComparison.Ordinal)
             || !Enum.IsDefined(r.Severity) || !Enum.IsDefined(r.Trigger) || !Enum.IsDefined(r.Phase)
             || !IncidentText.IsIdentifier(r.Cause) || !IncidentText.IsTitle(r.Title)
-            || !IncidentText.IsIdentifier(r.Opener) || !IncidentText.IsIdentifier(r.OpenReason)
+            || r.Opener is null || !IncidentText.IsIdentifier(r.OpenReason)
             || r.Categories is null || r.Categories.Count > IncidentRecord.MaxCategories || !r.Categories.All(IncidentText.IsComponent)
             || r.LinkedAlerts is null || r.LinkedAlerts.Count > IncidentRecord.MaxLinkedAlerts || !r.LinkedAlerts.All(IncidentText.IsIdentifier)
             || r.Plan is null || r.Plan.Count > IncidentRecord.MaxPlan
@@ -128,7 +130,7 @@ public static class IncidentCodec
         {
             IncidentTransition t = r.Transitions[i];
             if (t is null || t.Index != i || t.From != expected || !IncidentStateMachine.IsValid(t.From, t.To)
-                || !IncidentText.IsIdentifier(t.Actor) || !IncidentText.IsIdentifier(t.Reason)
+                || t.Actor is null || !IncidentText.IsIdentifier(t.Reason)
                 || (t.ApprovalId is not null && !IncidentText.IsIdentifier(t.ApprovalId)))
             {
                 return false;

@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Responder;
 using Cdax.Kodo.Runtime;
@@ -9,7 +10,7 @@ public sealed class UnattendedRecoveryTests
     private static RunbookDefinition Fix(string id) => OneClickFixes.All.Single(f => f.Id == id).Definition;
 
     private static RunbookStartRequest Start(RunbookDefinition d, bool tainted = false, KodoState state = KodoState.Healthy, string runId = "run1") =>
-        new(runId, d.Id, d.Version, null, "owner", new HashSet<string>(StringComparer.Ordinal) { d.RequiredControl },
+        new(runId, d.Id, d.Version, null, Principal.User("owner"), new HashSet<string>(StringComparer.Ordinal) { d.RequiredControl },
             new Dictionary<string, string>(StringComparer.Ordinal), tainted, state);
 
     private static RunbookOptions Allow(params string[] names) => new() { UnattendedRecoveries = names };

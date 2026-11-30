@@ -1,4 +1,5 @@
 using System.Text;
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Responder;
 
@@ -276,7 +277,7 @@ public sealed class RunbookRefusalTests
         RunbookExecutor executor = h.Executor();
 
         Assert.Equal("invalid_run_id", (await executor.StartAsync(ResponderTestKit.Start("bad id!"), CancellationToken.None)).Refusal);
-        Assert.Equal("invalid_request", (await executor.StartAsync(ResponderTestKit.Start() with { Starter = "has space" }, CancellationToken.None)).Refusal);
+        Assert.Equal("invalid_request", (await executor.StartAsync(ResponderTestKit.Start() with { Starter = null! }, CancellationToken.None)).Refusal);
         Assert.Equal(
             "invalid_request",
             (await executor.StartAsync(

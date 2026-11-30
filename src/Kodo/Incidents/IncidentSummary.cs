@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Cdax.Core;
 using Cdax.Kodo.Journal;
 using Cdax.Kodo.Responder;
 
@@ -24,7 +25,7 @@ public enum SummarySource
 /// <param name="Kind">The record kind, transition word or run entry kind.</param>
 /// <param name="Actor">Who, when the record says.</param>
 /// <param name="Detail">A short code, a journal hash prefix and payload length, or null.</param>
-public sealed record SummaryEntry(DateTimeOffset At, SummarySource Source, string Kind, string? Actor, string? Detail);
+public sealed record SummaryEntry(DateTimeOffset At, SummarySource Source, string Kind, Principal? Actor, string? Detail);
 
 /// <summary>
 /// The numbers a summary states, all counted from the records (section 16.4: a fact-check pass compares each stated number with the journal).
@@ -106,7 +107,7 @@ public sealed record IncidentSummary(
     IncidentTrigger Trigger,
     string Cause,
     string Title,
-    string Opener,
+    Principal Opener,
     IncidentPhase Phase,
     DateTimeOffset OpenedAt,
     DateTimeOffset? ClosedAt,
@@ -163,7 +164,7 @@ public static class IncidentSummaryBuilder
 
         foreach (RunbookJournalEntry run in input.RunEntries)
         {
-            fixedEntries.Add((new SummaryEntry(run.At, SummarySource.Runbook, run.Kind, run.RunId, StepDetail(run)), fixedEntries.Count));
+            fixedEntries.Add((new SummaryEntry(run.At, SummarySource.Runbook, run.Kind, null, StepDetail(run)), fixedEntries.Count));
         }
 
         List<(SummaryEntry Entry, int Order)> journalEntries = [];
@@ -262,11 +263,12 @@ public static class IncidentSummaryBuilder
         return last is null ? null : (long)(last.At - incident.OpenedAt).TotalSeconds;
     }
 
-    private static string? StepDetail(RunbookJournalEntry run)
+    private static string? StepDetail(RunbookJournalEntry runEntry)
     {
-        string? step = run.StepId;
-        string? detail = run.Detail;
-        return step is null ? detail : detail is null ? $"step={step}" : $"step={step} {detail}";
+        string? step = runEntry.StepId;
+        string? detail = runEntry.Detail;
+        string run = $"run={runEntry.RunId}";
+        return step is null ? (detail is null ? run : $"{run} {detail}") : detail is null ? $"{run} step={step}" : $"{run} step={step} {detail}";
     }
 
     private static string Word(IncidentPhase phase) => phase.ToString().ToLowerInvariant();
@@ -294,7 +296,7 @@ public static class IncidentSummaryRenderer
         text.Append("Title: ").Append(Escape(summary.Title)).Append('\n');
         text.Append("Severity: ").Append(Word(summary.Severity)).Append("; trigger: ").Append(Word(summary.Trigger))
             .Append("; cause: ").Append(Escape(summary.Cause)).Append('\n');
-        text.Append("Opened: ").Append(Time(summary.OpenedAt)).Append(" by ").Append(Escape(summary.Opener)).Append('\n');
+        text.Append("Opened: ").Append(Time(summary.OpenedAt)).Append(" by ").Append(Escape(summary.Opener.ToString())).Append('\n');
         text.Append("Closed: ").Append(summary.ClosedAt is { } closed ? Time(closed) : "not closed").Append("; phase: ").Append(Word(summary.Phase)).Append('\n');
         text.Append("Categories: ").Append(Join(summary.Categories)).Append('\n');
         text.Append("Linked alerts: ").Append(Join(summary.LinkedAlerts)).Append('\n');
@@ -318,7 +320,7 @@ public static class IncidentSummaryRenderer
             text.Append(Time(entry.At)).Append(' ').Append(Word(entry.Source)).Append(' ').Append(Escape(entry.Kind));
             if (entry.Actor is not null)
             {
-                text.Append(" by ").Append(Escape(entry.Actor));
+                text.Append(" by ").Append(Escape(entry.Actor.ToString()));
             }
 
             if (entry.Detail is not null)

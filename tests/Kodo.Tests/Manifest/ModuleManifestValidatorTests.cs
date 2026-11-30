@@ -184,9 +184,9 @@ public sealed class ModuleManifestValidatorTests
     }
 
     [Theory]
-    [InlineData("db.read:gc")]
+    [InlineData("db.read:orders")]
     [InlineData("kodo.observe")]
-    [InlineData("db.write:gc.shard")]
+    [InlineData("db.write:orders.shard")]
     public void WellFormedPermissionsAreAccepted(string permission)
     {
         Assert.Empty(Check(ManifestTestData.Valid() with { Permissions = [permission] }));
