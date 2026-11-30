@@ -89,4 +89,37 @@ public sealed class SlotApplierTests
         Assert.Equal(PromotionOutcome.Rejected, (await applier2.ApplyAsync(empty, TestContext.Current.CancellationToken)).Outcome);
         Assert.False(active.Store.Slots.ContainsKey(SentinelHarness.SlotB));
     }
+
+    private sealed class Guard(params string?[] answers) : ISlotApplyGuard
+    {
+        private int _i;
+
+        public string? Refusal() => answers[Math.Min(_i++, answers.Length - 1)];
+    }
+
+    [Fact]
+    public async Task Guard_refusal_before_staging_writes_nothing()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey), rig.Switcher, new Guard("held"));
+
+        SlotApplyResult result = await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(("held", PromotionOutcome.Rejected), (result.Reason, result.Outcome));
+        Assert.False(rig.Store.Slots.ContainsKey(SentinelHarness.SlotB));
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+    }
+
+    [Fact]
+    public async Task Guard_refusal_before_the_swap_leaves_the_pointer_where_it_was()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey), rig.Switcher, new Guard(null, "held"));
+
+        SlotApplyResult result = await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken);
+
+        Assert.Equal("held", result.Reason);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+        Assert.Equal(SentinelHarness.SlotA, rig.Switcher.Status.ActiveSlot);
+    }
 }
