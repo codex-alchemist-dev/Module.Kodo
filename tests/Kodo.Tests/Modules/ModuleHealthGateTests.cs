@@ -1,5 +1,6 @@
 using Cdax.Kodo.Modules;
 using Cdax.Kodo.Probes;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Cdax.Kodo.Tests.Modules;
 
@@ -36,10 +37,10 @@ public sealed class ModuleHealthGateTests
     }
 
     [Fact]
-    public async Task ContractThatThrowsInCheckIsUnknownWithContractError()
+    public async Task ReadinessThatThrowsIsUnknownNeverPass()
     {
         var error = new InvalidOperationException("check failed");
-        var contract = new FakeModuleHealthProbe("kodo", _ => throw error);
+        var contract = new FakeModuleHealth("kodo", readiness: _ => throw error);
 
         ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
 
@@ -49,72 +50,81 @@ public sealed class ModuleHealthGateTests
     }
 
     [Fact]
-    public async Task ContractThatFaultsAsyncIsUnknownWithContractError()
+    public async Task ReadinessThatFaultsAsyncIsContractError()
     {
         var error = new InvalidOperationException("async fault");
-        var contract = new FakeModuleHealthProbe(
+        var contract = new FakeModuleHealth("kodo", readiness: async ct =>
+        {
+            await Task.Yield();
+            throw error;
+        });
+
+        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
+
+        Assert.Equal(ProbeCauses.ContractError, result.Cause);
+        Assert.Same(error, result.Error);
+    }
+
+    [Fact]
+    public async Task ContractWithAnotherModuleIdIsContractError()
+    {
+        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => new FakeModuleHealth("other"), Ct);
+
+        Assert.Equal(ProbeStatus.Unknown, result.Status);
+        Assert.Equal(ProbeCauses.ContractError, result.Cause);
+    }
+
+    [Theory]
+    [InlineData(HealthStatus.Pass, ProbeStatus.Green, null)]
+    [InlineData(HealthStatus.Warn, ProbeStatus.Amber, "readiness_warn")]
+    [InlineData(HealthStatus.Fail, ProbeStatus.Red, ProbeCauses.NotReady)]
+    [InlineData(HealthStatus.Unknown, ProbeStatus.Unknown, "readiness_unknown")]
+    public async Task ReadinessMapsToTheProbeStatus(HealthStatus reported, ProbeStatus status, string? cause)
+    {
+        var contract = new FakeModuleHealth("kodo", readiness: _ => ValueTask.FromResult(new HealthResult(reported)));
+
+        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
+
+        Assert.Equal(status, result.Status);
+        Assert.Equal(cause, result.Cause);
+    }
+
+    [Fact]
+    public async Task FailedLivenessIsRedAndReadinessIsNotAsked()
+    {
+        var asked = false;
+        var contract = new FakeModuleHealth(
             "kodo",
-            async _ =>
+            liveness: _ => ValueTask.FromResult(HealthResult.Fail("stuck")),
+            readiness: _ =>
             {
-                await Task.Yield();
-                throw error;
+                asked = true;
+                return ValueTask.FromResult(HealthResult.Pass());
             });
 
         ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
 
-        Assert.Equal(ProbeStatus.Unknown, result.Status);
-        Assert.Equal(ProbeCauses.ContractError, result.Cause);
-        Assert.Same(error, result.Error);
+        Assert.Equal(ProbeStatus.Red, result.Status);
+        Assert.Equal(ProbeCauses.LivenessFailed, result.Cause);
+        Assert.False(asked);
     }
 
     [Fact]
-    public async Task ContractThatReturnsNoResultIsUnknownWithContractError()
+    public async Task ReadinessPastItsBudgetIsUnknownTimeoutNotAHang()
     {
-        var contract = new FakeModuleHealthProbe("kodo", _ => new ValueTask<ProbeResult>((ProbeResult)null!));
+        var time = new FakeTimeProvider();
+        var contract = new FakeModuleHealth("kodo", readiness: async ct =>
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, time, ct);
+            return HealthResult.Pass();
+        });
 
-        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
+        ValueTask<ProbeResult> pending = ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct, time);
+        time.Advance(ModuleHealthBudgets.Readiness + TimeSpan.FromMilliseconds(1));
+        ProbeResult result = await pending;
 
         Assert.Equal(ProbeStatus.Unknown, result.Status);
-        Assert.Equal(ProbeCauses.ContractError, result.Cause);
-        Assert.NotNull(result.Error);
-    }
-
-    [Fact]
-    public async Task ContractWithAnotherModuleIdIsUnknownWithContractError()
-    {
-        var contract = new FakeModuleHealthProbe("other");
-
-        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
-
-        Assert.Equal(ProbeStatus.Unknown, result.Status);
-        Assert.Equal(ProbeCauses.ContractError, result.Cause);
-        Assert.NotNull(result.Error);
-    }
-
-    [Fact]
-    public async Task ContractWithAnotherProbeIdIsUnknownWithContractError()
-    {
-        var contract = new FakeModuleHealthProbe("kodo", probeId: "module.kodo.live");
-
-        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
-
-        Assert.Equal(ProbeStatus.Unknown, result.Status);
-        Assert.Equal(ProbeCauses.ContractError, result.Cause);
-        Assert.NotNull(result.Error);
-    }
-
-    [Theory]
-    [InlineData(ProbeStatus.Green, null)]
-    [InlineData(ProbeStatus.Amber, ProbeCauses.DiskUsageWarn)]
-    [InlineData(ProbeStatus.Red, ProbeCauses.JournalNotWritable)]
-    public async Task HealthyContractResultPassesThroughUnchanged(ProbeStatus status, string? cause)
-    {
-        var reported = new ProbeResult(status, cause);
-        var contract = new FakeModuleHealthProbe("kodo", _ => ValueTask.FromResult(reported));
-
-        ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
-
-        Assert.Equal(reported, result);
+        Assert.Equal(ProbeCauses.Timeout, result.Cause);
     }
 
     [Fact]
@@ -122,7 +132,7 @@ public sealed class ModuleHealthGateTests
     {
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
-        var contract = new FakeModuleHealthProbe("kodo", ct => throw new OperationCanceledException(ct));
+        var contract = new FakeModuleHealth("kodo", liveness: ct => throw new OperationCanceledException(ct));
 
         await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             await ModuleHealthGate.EvaluateAsync("kodo", () => contract, cts.Token));
@@ -131,7 +141,7 @@ public sealed class ModuleHealthGateTests
     [Fact]
     public async Task OperationCanceledWithoutCancellationIsContractError()
     {
-        var contract = new FakeModuleHealthProbe("kodo", _ => throw new OperationCanceledException());
+        var contract = new FakeModuleHealth("kodo", readiness: _ => throw new OperationCanceledException());
 
         ProbeResult result = await ModuleHealthGate.EvaluateAsync("kodo", () => contract, Ct);
 

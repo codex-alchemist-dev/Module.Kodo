@@ -4,12 +4,12 @@ using Xunit;
 namespace Cdax.Kodo.Testing;
 
 /// <summary>
-/// The contract test base a module's test project inherits (doc 46 section 10.3, first slice). It runs the
-/// identity, catalogue probe id and stable module id checks, and that <c>CheckAsync</c> completes without throwing.
-/// The remaining section 10.3 checks (I/O fakes, budgets, self-test residue) come in later slices.
+/// The contract test base a module's test project inherits (doc 46 section 10.3). It runs identity, stable id, declared
+/// dependencies, the liveness and readiness budgets, and that the quick self-test completes honestly. The I/O fake, residue and
+/// mutation checks need the module's own services and stay in the module's tests.
 /// </summary>
 public abstract class ModuleHealthContractTests<TModule>
-    where TModule : class, IModuleHealthProbe
+    where TModule : class, IModuleHealth
 {
     /// <summary>The module's stable id, for example <c>kodo</c>.</summary>
     protected abstract string ExpectedModuleId { get; }
@@ -24,9 +24,9 @@ public abstract class ModuleHealthContractTests<TModule>
         Assert.NotNull(CreateContract());
     }
 
-    /// <summary>The contract passes the first-slice module health checks for the expected module id.</summary>
+    /// <summary>The contract passes the module health checks for the expected module id.</summary>
     [Fact]
-    public async Task ContractPassesFirstSliceChecks()
+    public async Task ContractPassesTheContractChecks()
     {
         IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync(
             ExpectedModuleId,
@@ -36,6 +36,18 @@ public abstract class ModuleHealthContractTests<TModule>
         if (violations.Count > 0)
         {
             Assert.Fail("Module health contract violations: " + string.Join("; ", violations));
+        }
+    }
+
+    /// <summary>A module with no real self-test must say so: a pass with no work behind it fails the suite (doc 46 section 10.3 item 7).</summary>
+    [Fact]
+    public async Task SelfTestDoesNotPassWithoutRunning()
+    {
+        SelfTestResult result = await CreateContract().SelfTestAsync(SelfTestScope.Quick, TestContext.Current.CancellationToken);
+
+        if (result.Status == HealthStatus.Pass && result.Duration == TimeSpan.Zero)
+        {
+            Assert.Fail("The self-test passed in zero time, so it ran nothing. Report Unknown until it runs a real check.");
         }
     }
 }
