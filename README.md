@@ -74,7 +74,7 @@ A host that mounts this repo sets `CdaxCorePath` in its own `Directory.Build.pro
 The public API is pinned by `tests/Kodo.Tests/Api/PublicApi.txt` (regenerate with `KODO_UPDATE_API_SNAPSHOT=1`), and
 `VocabularyScanTests` keeps consumer vocabulary out of public names and docs.
 
-Targets .NET 11 (see `global.json`). CI also builds and tests on .NET 10 (LTS) and .NET 12 preview (advisory).
+Targets .NET 11 (current stable, see `global.json`). CI also builds and tests on the .NET 12 preview (advisory).
 
 ```
 git submodule update --init   # fetches external/Cdax.Core

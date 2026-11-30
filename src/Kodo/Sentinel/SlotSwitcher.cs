@@ -259,6 +259,41 @@ public sealed class SlotSwitcher : IDisposable
     }
 
     /// <summary>
+    /// Switches back to the previous slot on an operator's request (doc 46 sections 6.3 and 14.5). Both the active and the previous pointer
+    /// must verify, otherwise nothing moves and <see cref="PromotionOutcome.Rejected"/> is returned with the status untouched. On success
+    /// the previous pointer becomes active, the left pointer becomes previous (a second rollback goes forward again), the journal records
+    /// the switch with cause <see cref="SentinelCauses.OperatorRollback"/>, and the sentinel stays <see cref="SentinelPhases.Running"/>.
+    /// The caller stops Kodo so the run loop starts it from the new slot.
+    /// </summary>
+    public async Task<PromotionOutcome> RollBackAsync(CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            (byte[]? activeBytes, SlotCheck active) = ReadAndCheck(RuntimeLayout.PointerFileName);
+            (byte[]? previousBytes, SlotCheck previous) = ReadAndCheck(RuntimeLayout.PreviousPointerFileName);
+            if (activeBytes is null || !active.IsVerified || previousBytes is null || previous.SlotId is not { } previousSlot || !previous.IsVerified
+                || previousSlot == active.SlotId)
+            {
+                return PromotionOutcome.Rejected;
+            }
+
+            PromotionOutcome outcome = Flip(active.SlotId, fromVerified: true, SentinelCauses.OperatorRollback, "an operator rolled back to the previous slot", previousBytes, previousSlot, activeBytes);
+            if (outcome == PromotionOutcome.RolledBack)
+            {
+                TryDeleteRoot(SentinelLayout.ProbationMarkerFileName);
+                Commit(s => s with { Phase = SentinelPhases.Running, ActiveSlot = previousSlot, Cause = null, Detail = null });
+            }
+
+            return outcome;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>
     /// Records one exit of Kodo and publishes the restart count (doc 46 7.1). Returns the delay before the next start. Safe to
     /// call from any thread, also while a probation runs.
     /// </summary>

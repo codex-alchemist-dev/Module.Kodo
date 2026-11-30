@@ -2524,17 +2524,98 @@ Cdax.Kodo.Manifest.ModuleManifestValidator
 Cdax.Kodo.Manifest.ModuleProbeCatalogue
   Constructor .ctor
   Method Contains
-Cdax.Kodo.Modules.IModuleHealthProbe
-  Method CheckAsync
+Cdax.Kodo.Modules.DependencyDeclaration
+  Constructor .ctor
+  Method <Clone>$
+  Method Deconstruct
+  Method Equals
+  Method GetHashCode
+  Method ToString
+  Method get_Id
+  Method get_Kind
+  Method get_MinVersion
+  Method op_Equality
+  Method op_Inequality
+  Method set_Id
+  Method set_Kind
+  Method set_MinVersion
+  Property Id
+  Property Kind
+  Property MinVersion
+Cdax.Kodo.Modules.DependencyKind
+  Field Hard
+  Field Soft
+  Field value__
+Cdax.Kodo.Modules.HealthResult
+  Constructor .ctor
+  Method <Clone>$
+  Method Deconstruct
+  Method Equals
+  Method Fail
+  Method GetHashCode
+  Method Pass
+  Method ToString
+  Method Unknown
+  Method get_Facts
+  Method get_Reason
+  Method get_Status
+  Method op_Equality
+  Method op_Inequality
+  Method set_Facts
+  Method set_Reason
+  Method set_Status
+  Property Facts
+  Property Reason
+  Property Status
+Cdax.Kodo.Modules.HealthStatus
+  Field Fail
+  Field Pass
+  Field Unknown
+  Field Warn
+  Field value__
+Cdax.Kodo.Modules.IModuleHealth
+  Method LivenessAsync
+  Method ReadinessAsync
+  Method SelfTestAsync
+  Method get_Dependencies
   Method get_ModuleId
-  Method get_ProbeId
+  Property Dependencies
   Property ModuleId
-  Property ProbeId
+Cdax.Kodo.Modules.ModuleHealthBudgets
+  Field Liveness
+  Field Readiness
+  Field SelfTestCeiling
 Cdax.Kodo.Modules.ModuleHealthContractCheck
   Method VerifyAsync
 Cdax.Kodo.Modules.ModuleHealthGate
   Method EvaluateAsync
   Method ProbeIdFor
+Cdax.Kodo.Modules.SelfTestResult
+  Constructor .ctor
+  Method <Clone>$
+  Method Deconstruct
+  Method Equals
+  Method GetHashCode
+  Method NotImplemented
+  Method ToString
+  Method get_Duration
+  Method get_LeftNoResidue
+  Method get_Reason
+  Method get_Status
+  Method op_Equality
+  Method op_Inequality
+  Method set_Duration
+  Method set_LeftNoResidue
+  Method set_Reason
+  Method set_Status
+  Property Duration
+  Property LeftNoResidue
+  Property Reason
+  Property Status
+Cdax.Kodo.Modules.SelfTestScope
+  Field Full
+  Field Quick
+  Field value__
 Cdax.Kodo.Prediction.BaselineDriftMonitor
   Constructor .ctor
   Method Observe
@@ -2950,9 +3031,53 @@ Cdax.Kodo.Probes.CircuitBreaker
   Field DefaultFailureThreshold
   Method Record
   Method ReleaseTrial
+  Method Snapshot
   Method TryEnter
+  Method WouldAllow
   Method get_State
   Property State
+Cdax.Kodo.Probes.CircuitBreakerOptions
+  Constructor .ctor
+  Method <Clone>$
+  Method Equals
+  Method GetHashCode
+  Method ToString
+  Method get_Cooldown
+  Method get_FailureThreshold
+  Method get_HalfOpenMaxTrials
+  Method get_RatioWindow
+  Method get_SuccessesToClose
+  Method op_Equality
+  Method op_Inequality
+  Method set_Cooldown
+  Method set_FailureThreshold
+  Method set_HalfOpenMaxTrials
+  Method set_RatioWindow
+  Method set_SuccessesToClose
+  Property Cooldown
+  Property FailureThreshold
+  Property HalfOpenMaxTrials
+  Property RatioWindow
+  Property SuccessesToClose
+Cdax.Kodo.Probes.FailureRatioWindow
+  Constructor .ctor
+  Method <Clone>$
+  Method Deconstruct
+  Method Equals
+  Method GetHashCode
+  Method ToString
+  Method Validated
+  Method get_FailureRatio
+  Method get_MinimumThroughput
+  Method get_SamplingDuration
+  Method op_Equality
+  Method op_Inequality
+  Method set_FailureRatio
+  Method set_MinimumThroughput
+  Method set_SamplingDuration
+  Property FailureRatio
+  Property MinimumThroughput
+  Property SamplingDuration
 Cdax.Kodo.Probes.Host.ClockDriftProbe
   Constructor .ctor
   Field DefaultHard
@@ -3068,8 +3193,10 @@ Cdax.Kodo.Probes.ProbeCauses
   Field DiskUsageHigh
   Field DiskUsageWarn
   Field JournalNotWritable
+  Field LivenessFailed
   Field MemoryPressureHigh
   Field MemoryPressureWarn
+  Field NotReady
   Field ProbeException
   Field SpillAge
   Field SpillSealed
@@ -5373,6 +5500,10 @@ Cdax.Kodo.SelfChecks.SelfCheckStatus
   Field value__
 Cdax.Kodo.Sentinel.IKodoProcessLauncher
   Method RunProbationAsync
+Cdax.Kodo.Sentinel.IRuntimeSigner
+  Method Sign
+  Method get_KeyId
+  Property KeyId
 Cdax.Kodo.Sentinel.ISentinelFileStore
   Method DeleteRootFile
   Method ReadRootFile
@@ -5382,6 +5513,9 @@ Cdax.Kodo.Sentinel.ISentinelJournal
   Method Append
 Cdax.Kodo.Sentinel.ISentinelStatusFile
   Method Replace
+Cdax.Kodo.Sentinel.ISlotWriter
+  Method ClearSlot
+  Method WriteSlotFile
 Cdax.Kodo.Sentinel.KodoRunKind
   Field Exited
   Field FailedToStart
@@ -5443,6 +5577,7 @@ Cdax.Kodo.Sentinel.SentinelCauses
   Field ActivePointerNotVerified
   Field CandidateIsActive
   Field CandidateRejected
+  Field OperatorRollback
   Field PointerMalformed
   Field PointerMissing
   Field PointerNotVerified
@@ -5573,11 +5708,51 @@ Cdax.Kodo.Sentinel.SentinelVerification
   Property CheckedAt
   Property Slot
   Property Verified
+Cdax.Kodo.Sentinel.SlotApplier
+  Constructor .ctor
+  Method ApplyAsync
+Cdax.Kodo.Sentinel.SlotApplyResult
+  Constructor .ctor
+  Method <Clone>$
+  Method Deconstruct
+  Method Equals
+  Method GetHashCode
+  Method ToString
+  Method get_Outcome
+  Method get_Reason
+  Method get_TargetSlot
+  Method op_Equality
+  Method op_Inequality
+  Method set_Outcome
+  Method set_Reason
+  Method set_TargetSlot
+  Property Outcome
+  Property Reason
+  Property TargetSlot
+Cdax.Kodo.Sentinel.SlotBuild
+  Constructor .ctor
+  Method <Clone>$
+  Method Deconstruct
+  Method Equals
+  Method GetHashCode
+  Method ToString
+  Method get_BuildId
+  Method get_Files
+  Method get_Version
+  Method op_Equality
+  Method op_Inequality
+  Method set_BuildId
+  Method set_Files
+  Method set_Version
+  Property BuildId
+  Property Files
+  Property Version
 Cdax.Kodo.Sentinel.SlotSwitcher
   Constructor .ctor
   Method Dispose
   Method PromoteAsync
   Method RecordKodoExit
+  Method RollBackAsync
   Method StartAsync
   Method get_Status
   Property Status

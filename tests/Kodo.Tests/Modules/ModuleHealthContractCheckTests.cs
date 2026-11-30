@@ -9,11 +9,9 @@ public sealed class ModuleHealthContractCheckTests
     [Fact]
     public async Task WellFormedContractPassesEveryCheck()
     {
-        var contract = new FakeModuleHealthProbe("kodo");
+        var contract = new FakeModuleHealth("kodo", dependencies: [new DependencyDeclaration("database", DependencyKind.Hard)]);
 
-        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
-
-        Assert.Empty(violations);
+        Assert.Empty(await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct));
     }
 
     [Fact]
@@ -29,9 +27,7 @@ public sealed class ModuleHealthContractCheckTests
     public async Task ContractThatCannotBeCreatedIsAViolation()
     {
         IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync(
-            "kodo",
-            () => throw new InvalidOperationException("no factory"),
-            Ct);
+            "kodo", () => throw new InvalidOperationException("no factory"), Ct);
 
         Assert.Single(violations);
         Assert.Contains("could not be created", violations[0]);
@@ -40,41 +36,66 @@ public sealed class ModuleHealthContractCheckTests
     [Fact]
     public async Task WrongModuleIdIsAViolation()
     {
-        var contract = new FakeModuleHealthProbe("other");
-
-        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
+        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => new FakeModuleHealth("other"), Ct);
 
         Assert.Contains(violations, v => v.StartsWith("ModuleId is 'other'", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task WrongProbeIdIsAViolation()
-    {
-        var contract = new FakeModuleHealthProbe("kodo", probeId: "module.kodo.live");
-
-        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
-
-        Assert.Contains(violations, v => v.StartsWith("ProbeId is 'module.kodo.live'", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public async Task UnstableModuleIdIsAViolation()
     {
-        var contract = new DriftingIdModuleHealthProbe();
-
-        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
+        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => new DriftingIdModuleHealth(), Ct);
 
         Assert.Contains(violations, v => v.Contains("not stable across reads", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task ThrowingCheckIsAViolation()
+    public async Task ThrowingReadinessIsAViolation()
     {
-        var contract = new FakeModuleHealthProbe("kodo", _ => throw new InvalidOperationException("boom"));
+        var contract = new FakeModuleHealth("kodo", readiness: _ => throw new InvalidOperationException("boom"));
 
         IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
 
-        Assert.Contains(violations, v => v.StartsWith("CheckAsync failed: boom", StringComparison.Ordinal));
+        Assert.Contains(violations, v => v.StartsWith("A health check failed: boom", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task SelfDependencyDuplicateAndBlankDependenciesAreViolations()
+    {
+        var contract = new FakeModuleHealth("kodo", dependencies:
+        [
+            new DependencyDeclaration("kodo", DependencyKind.Hard),
+            new DependencyDeclaration("db", DependencyKind.Hard),
+            new DependencyDeclaration("db", DependencyKind.Soft),
+            new DependencyDeclaration(" ", DependencyKind.Soft),
+        ]);
+
+        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
+
+        Assert.Contains(violations, v => v.Contains("depend on itself", StringComparison.Ordinal));
+        Assert.Contains(violations, v => v.Contains("'db' is declared twice", StringComparison.Ordinal));
+        Assert.Contains(violations, v => v.Contains("blank id", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task PassingSelfTestThatLeftResidueIsAViolation()
+    {
+        var contract = new FakeModuleHealth("kodo", selfTest: (_, _) => ValueTask.FromResult(
+            new SelfTestResult(HealthStatus.Pass, TimeSpan.FromMilliseconds(5), LeftNoResidue: false)));
+
+        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
+
+        Assert.Contains(violations, v => v.Contains("residue", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ThrowingSelfTestIsAViolation()
+    {
+        var contract = new FakeModuleHealth("kodo", selfTest: (_, _) => throw new InvalidOperationException("nope"));
+
+        IReadOnlyList<string> violations = await ModuleHealthContractCheck.VerifyAsync("kodo", () => contract, Ct);
+
+        Assert.Contains(violations, v => v.StartsWith("The self-test threw: nope", StringComparison.Ordinal));
     }
 
     [Fact]

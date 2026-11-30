@@ -47,8 +47,29 @@ public sealed class CircuitBreaker
     private BreakerState _state = BreakerState.Closed;
     private int _consecutiveFailures;
     private DateTimeOffset _openedAt;
-    private bool _trialInFlight;
+    private readonly int _halfOpenMaxTrials;
+    private readonly int _successesToClose;
+    private readonly FailureRatioWindow? _ratio;
+    private readonly Queue<(long Ticks, bool Failed)> _window = new();
+    private int _trialsInFlight;
+    private int _trialSuccesses;
     private int _generation;
+    private DateTimeOffset _lastChangedAt;
+
+    /// <summary>Creates a breaker from <see cref="CircuitBreakerOptions"/>: several half-open trials and several passing trials to close.</summary>
+    /// <param name="options">The breaker settings.</param>
+    /// <param name="timeProvider">The clock for the cooldown, or null for the system clock.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A threshold below 1, or a negative cooldown.</exception>
+    public CircuitBreaker(CircuitBreakerOptions options, TimeProvider? timeProvider = null)
+        : this(
+            (options ?? throw new ArgumentNullException(nameof(options))).FailureThreshold,
+            options.Cooldown,
+            timeProvider,
+            options.HalfOpenMaxTrials,
+            options.SuccessesToClose,
+            options.RatioWindow)
+    {
+    }
 
     /// <summary>Creates a breaker in the closed state.</summary>
     /// <param name="failureThreshold">Consecutive failures that open the breaker. At least 1.</param>
@@ -56,13 +77,24 @@ public sealed class CircuitBreaker
     /// <param name="timeProvider">The clock for the cooldown, or null for the system clock.</param>
     /// <exception cref="ArgumentOutOfRangeException">A threshold below 1, or a negative cooldown.</exception>
     public CircuitBreaker(int failureThreshold = DefaultFailureThreshold, TimeSpan? cooldown = null, TimeProvider? timeProvider = null)
+        : this(failureThreshold, cooldown, timeProvider, 1, 1, null)
+    {
+    }
+
+    private CircuitBreaker(int failureThreshold, TimeSpan? cooldown, TimeProvider? timeProvider, int halfOpenMaxTrials, int successesToClose, FailureRatioWindow? ratio)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(failureThreshold, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(halfOpenMaxTrials, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(successesToClose, 1);
 
         _failureThreshold = failureThreshold;
+        _halfOpenMaxTrials = halfOpenMaxTrials;
+        _successesToClose = successesToClose;
+        _ratio = ratio?.Validated();
         _cooldown = cooldown ?? DefaultCooldown;
         ArgumentOutOfRangeException.ThrowIfLessThan(_cooldown, TimeSpan.Zero);
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _lastChangedAt = _timeProvider.GetUtcNow();
     }
 
     /// <summary>The current state. An open breaker whose cooldown has passed reads as half-open.</summary>
@@ -75,6 +107,35 @@ public sealed class CircuitBreaker
                 RefreshLocked();
                 return _state;
             }
+        }
+    }
+
+    /// <summary>Whether <see cref="TryEnter"/> would admit a call now. Takes no trial.</summary>
+    public bool WouldAllow()
+    {
+        lock (_gate)
+        {
+            RefreshLocked();
+            return _state switch
+            {
+                BreakerState.Closed => true,
+                BreakerState.HalfOpen => _trialsInFlight < _halfOpenMaxTrials,
+                _ => false,
+            };
+        }
+    }
+
+    /// <summary>
+    /// A consistent read of the breaker for a status display: its state, the consecutive failures counted since it last
+    /// closed (kept while it is open or half-open), and when the state last changed. Half-open is stamped with the moment
+    /// the cooldown ended, not the moment someone looked.
+    /// </summary>
+    public (BreakerState State, int ConsecutiveFailures, DateTimeOffset LastChangedAt) Snapshot()
+    {
+        lock (_gate)
+        {
+            RefreshLocked();
+            return (_state, _consecutiveFailures, _lastChangedAt);
         }
     }
 
@@ -95,8 +156,8 @@ public sealed class CircuitBreaker
                     ticket = new BreakerTicket(_generation, IsTrial: false);
                     return true;
 
-                case BreakerState.HalfOpen when !_trialInFlight:
-                    _trialInFlight = true;
+                case BreakerState.HalfOpen when _trialsInFlight < _halfOpenMaxTrials:
+                    _trialsInFlight++;
                     ticket = new BreakerTicket(_generation, IsTrial: true);
                     return true;
 
@@ -121,16 +182,26 @@ public sealed class CircuitBreaker
 
             if (ticket.IsTrial)
             {
-                _trialInFlight = false;
+                if (_trialsInFlight > 0)
+                {
+                    _trialsInFlight--;
+                }
+
                 if (failed)
                 {
                     OpenLocked();
                 }
-                else
+                else if (++_trialSuccesses >= _successesToClose)
                 {
                     CloseLocked();
                 }
 
+                return;
+            }
+
+            if (_ratio is { } ratio)
+            {
+                RecordSampleLocked(ratio, failed);
                 return;
             }
 
@@ -157,9 +228,9 @@ public sealed class CircuitBreaker
     {
         lock (_gate)
         {
-            if (ticket.IsTrial && ticket.Generation == _generation)
+            if (ticket.IsTrial && ticket.Generation == _generation && _trialsInFlight > 0)
             {
-                _trialInFlight = false;
+                _trialsInFlight--;
             }
         }
     }
@@ -170,8 +241,34 @@ public sealed class CircuitBreaker
         if (_state == BreakerState.Open && _timeProvider.GetUtcNow() - _openedAt >= _cooldown)
         {
             _state = BreakerState.HalfOpen;
-            _trialInFlight = false;
+            _lastChangedAt = _openedAt + _cooldown;
+            _trialsInFlight = 0;
+            _trialSuccesses = 0;
             _generation++;
+        }
+    }
+
+    // Ratio mode: failures are judged over a sliding time window instead of a consecutive run. The breaker opens once the window
+    // holds at least the minimum throughput and the failed share reaches the ratio.
+    private void RecordSampleLocked(FailureRatioWindow ratio, bool failed)
+    {
+        var now = _timeProvider.GetTimestamp();
+        _window.Enqueue((now, failed));
+        var cutoff = now - (long)(ratio.SamplingDuration.TotalSeconds * _timeProvider.TimestampFrequency);
+        while (_window.Count > 0 && _window.Peek().Ticks < cutoff)
+        {
+            _window.Dequeue();
+        }
+
+        if (_window.Count < ratio.MinimumThroughput)
+        {
+            return;
+        }
+
+        var failures = _window.Count(w => w.Failed);
+        if ((double)failures / _window.Count >= ratio.FailureRatio)
+        {
+            OpenLocked();
         }
     }
 
@@ -179,16 +276,66 @@ public sealed class CircuitBreaker
     {
         _state = BreakerState.Open;
         _openedAt = _timeProvider.GetUtcNow();
-        _consecutiveFailures = 0;
-        _trialInFlight = false;
+        _lastChangedAt = _openedAt;
+        _window.Clear();
+        _trialsInFlight = 0;
+        _trialSuccesses = 0;
         _generation++;
     }
 
     private void CloseLocked()
     {
         _state = BreakerState.Closed;
+        _lastChangedAt = _timeProvider.GetUtcNow();
+        _window.Clear();
         _consecutiveFailures = 0;
-        _trialInFlight = false;
+        _trialsInFlight = 0;
+        _trialSuccesses = 0;
         _generation++;
+    }
+}
+
+/// <summary>
+/// Tuning for <see cref="CircuitBreaker"/> beyond the single-trial default. With <see cref="HalfOpenMaxTrials"/> and
+/// <see cref="SuccessesToClose"/> both 1 the breaker behaves exactly like the parameterless constructor.
+/// </summary>
+public sealed record CircuitBreakerOptions
+{
+    /// <summary>Consecutive failures that open the breaker.</summary>
+    public int FailureThreshold { get; init; } = CircuitBreaker.DefaultFailureThreshold;
+
+    /// <summary>How long the breaker stays open before going half-open.</summary>
+    public TimeSpan Cooldown { get; init; } = CircuitBreaker.DefaultCooldown;
+
+    /// <summary>How many trial calls may be in flight at once while half-open.</summary>
+    public int HalfOpenMaxTrials { get; init; } = 1;
+
+    /// <summary>How many passing trials close a half-open breaker.</summary>
+    public int SuccessesToClose { get; init; } = 1;
+
+    /// <summary>
+    /// When set, the breaker opens on a failure ratio over a sliding window instead of <see cref="FailureThreshold"/>
+    /// consecutive failures (doc 46 section 7.4). A success then no longer resets a run.
+    /// </summary>
+    public FailureRatioWindow? RatioWindow { get; init; }
+}
+
+/// <summary>The failure-ratio rule: open when, within <see cref="SamplingDuration"/>, at least <see cref="MinimumThroughput"/> calls ran and the failed share reached <see cref="FailureRatio"/>.</summary>
+/// <param name="FailureRatio">The failed share that opens the breaker, above 0 and at most 1.</param>
+/// <param name="MinimumThroughput">The fewest calls in the window before the ratio counts, at least 1.</param>
+/// <param name="SamplingDuration">The length of the sliding window, above zero.</param>
+public sealed record FailureRatioWindow(double FailureRatio, int MinimumThroughput, TimeSpan SamplingDuration)
+{
+    /// <summary>Checks the three values.</summary>
+    public FailureRatioWindow Validated()
+    {
+        if (!(FailureRatio > 0 && FailureRatio <= 1))
+        {
+            throw new ArgumentOutOfRangeException(nameof(FailureRatio), "The failure ratio must be above 0 and at most 1.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfLessThan(MinimumThroughput, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(SamplingDuration, TimeSpan.Zero);
+        return this;
     }
 }

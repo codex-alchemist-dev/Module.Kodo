@@ -162,4 +162,177 @@ public sealed class CircuitBreakerTests
         Assert.Equal(BreakerState.Open, breaker.State);
         return breaker;
     }
+
+    private static CircuitBreaker HalfOpen(FakeTimeProvider time, int maxTrials, int successesToClose)
+    {
+        var breaker = new CircuitBreaker(
+            new CircuitBreakerOptions { FailureThreshold = 1, Cooldown = TimeSpan.FromSeconds(10), HalfOpenMaxTrials = maxTrials, SuccessesToClose = successesToClose },
+            time);
+        Assert.True(breaker.TryEnter(out BreakerTicket first));
+        breaker.Record(first, failed: true);
+        time.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(BreakerState.HalfOpen, breaker.State);
+        return breaker;
+    }
+
+    [Fact]
+    public void HalfOpenAdmitsUpToTheConfiguredNumberOfTrials()
+    {
+        var breaker = HalfOpen(new FakeTimeProvider(), maxTrials: 2, successesToClose: 1);
+
+        Assert.True(breaker.WouldAllow());
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        Assert.True(a.IsTrial && b.IsTrial);
+        Assert.False(breaker.WouldAllow());
+        Assert.False(breaker.TryEnter(out _));
+    }
+
+    [Fact]
+    public void ClosesOnlyAfterTheConfiguredNumberOfPassingTrials()
+    {
+        var breaker = HalfOpen(new FakeTimeProvider(), maxTrials: 1, successesToClose: 2);
+
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        breaker.Record(a, failed: false);
+        Assert.Equal(BreakerState.HalfOpen, breaker.State);
+
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        breaker.Record(b, failed: false);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void AFailingTrialReopensEvenWhenMoreSuccessesAreNeeded()
+    {
+        var breaker = HalfOpen(new FakeTimeProvider(), maxTrials: 2, successesToClose: 2);
+
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        breaker.Record(a, failed: false);
+        breaker.Record(b, failed: true);
+
+        Assert.Equal(BreakerState.Open, breaker.State);
+        Assert.False(breaker.WouldAllow());
+    }
+
+    [Fact]
+    public void RejectsInvalidOptions()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { HalfOpenMaxTrials = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { SuccessesToClose = 0 }));
+    }
+
+    [Fact]
+    public void SnapshotReportsFailuresAndWhenTheStateChanged()
+    {
+        var time = new FakeTimeProvider();
+        var breaker = new CircuitBreaker(failureThreshold: 2, cooldown: TimeSpan.FromSeconds(10), timeProvider: time);
+        var start = time.GetUtcNow();
+
+        Assert.Equal((BreakerState.Closed, 0, start), breaker.Snapshot());
+
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        breaker.Record(a, failed: true);
+        Assert.Equal(1, breaker.Snapshot().ConsecutiveFailures);
+
+        time.Advance(TimeSpan.FromSeconds(3));
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        breaker.Record(b, failed: true);
+        var opened = time.GetUtcNow();
+        Assert.Equal((BreakerState.Open, 2, opened), breaker.Snapshot());
+
+        time.Advance(TimeSpan.FromSeconds(25));
+        Assert.Equal((BreakerState.HalfOpen, 2, opened + TimeSpan.FromSeconds(10)), breaker.Snapshot());
+
+        Assert.True(breaker.TryEnter(out BreakerTicket trial));
+        breaker.Record(trial, failed: false);
+        var snapshot = breaker.Snapshot();
+        Assert.Equal(BreakerState.Closed, snapshot.State);
+        Assert.Equal(0, snapshot.ConsecutiveFailures);
+        Assert.Equal(time.GetUtcNow(), snapshot.LastChangedAt);
+    }
+
+    private static CircuitBreaker RatioBreaker(FakeTimeProvider time) => new(
+        new CircuitBreakerOptions
+        {
+            Cooldown = TimeSpan.FromSeconds(10),
+            RatioWindow = new FailureRatioWindow(FailureRatio: 0.5, MinimumThroughput: 4, SamplingDuration: TimeSpan.FromSeconds(30)),
+        },
+        time);
+
+    private static void Run(CircuitBreaker breaker, bool failed)
+    {
+        Assert.True(breaker.TryEnter(out BreakerTicket ticket));
+        breaker.Record(ticket, failed);
+    }
+
+    [Fact]
+    public void RatioModeNeedsTheMinimumThroughputBeforeOpening()
+    {
+        var breaker = RatioBreaker(new FakeTimeProvider());
+
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+
+        Run(breaker, failed: false);
+        Assert.Equal(BreakerState.Open, breaker.State);
+    }
+
+    [Fact]
+    public void RatioModeStaysClosedBelowTheRatio()
+    {
+        var breaker = RatioBreaker(new FakeTimeProvider());
+
+        Run(breaker, failed: false);
+        Run(breaker, failed: false);
+        Run(breaker, failed: false);
+        Run(breaker, failed: true);
+
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void RatioModeForgetsSamplesOlderThanTheWindow()
+    {
+        var time = new FakeTimeProvider();
+        var breaker = RatioBreaker(time);
+
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        time.Advance(TimeSpan.FromSeconds(31));
+        Run(breaker, failed: false);
+
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void RatioModeHalfOpenTrialDecidesThenTheWindowStartsEmpty()
+    {
+        var time = new FakeTimeProvider();
+        var breaker = RatioBreaker(time);
+        for (var i = 0; i < 4; i++)
+        {
+            Run(breaker, failed: true);
+        }
+
+        Assert.Equal(BreakerState.Open, breaker.State);
+        time.Advance(TimeSpan.FromSeconds(10));
+        Run(breaker, failed: false);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+
+        Run(breaker, failed: true);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void RejectsAnInvalidRatioWindow()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0, 1, TimeSpan.FromSeconds(1)) }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0.5, 0, TimeSpan.FromSeconds(1)) }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0.5, 1, TimeSpan.Zero) }));
+    }
 }

@@ -69,6 +69,12 @@ public static class ProbeCauses
 
     /// <summary>The module's health contract threw, returned no result, or reported another identity. Never green (doc 46 section 10).</summary>
     public const string ContractError = "contract_error";
+
+    /// <summary>The module's liveness check failed (doc 46 section 10.2).</summary>
+    public const string LivenessFailed = "liveness_failed";
+
+    /// <summary>The module's readiness check failed: it may not take work (doc 46 section 10.2).</summary>
+    public const string NotReady = "not_ready";
 }
 
 /// <summary>
