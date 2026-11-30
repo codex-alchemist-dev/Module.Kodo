@@ -47,7 +47,10 @@ public sealed class CircuitBreaker
     private BreakerState _state = BreakerState.Closed;
     private int _consecutiveFailures;
     private DateTimeOffset _openedAt;
-    private bool _trialInFlight;
+    private readonly int _halfOpenMaxTrials;
+    private readonly int _successesToClose;
+    private int _trialsInFlight;
+    private int _trialSuccesses;
     private int _generation;
 
     /// <summary>Creates a breaker in the closed state.</summary>
@@ -55,11 +58,31 @@ public sealed class CircuitBreaker
     /// <param name="cooldown">Time the breaker stays open, or null for the default.</param>
     /// <param name="timeProvider">The clock for the cooldown, or null for the system clock.</param>
     /// <exception cref="ArgumentOutOfRangeException">A threshold below 1, or a negative cooldown.</exception>
+    /// <summary>Creates a breaker from <see cref="CircuitBreakerOptions"/>: several half-open trials and several passing trials to close.</summary>
+    public CircuitBreaker(CircuitBreakerOptions options, TimeProvider? timeProvider = null)
+        : this(
+            (options ?? throw new ArgumentNullException(nameof(options))).FailureThreshold,
+            options.Cooldown,
+            timeProvider,
+            options.HalfOpenMaxTrials,
+            options.SuccessesToClose)
+    {
+    }
+
     public CircuitBreaker(int failureThreshold = DefaultFailureThreshold, TimeSpan? cooldown = null, TimeProvider? timeProvider = null)
+        : this(failureThreshold, cooldown, timeProvider, 1, 1)
+    {
+    }
+
+    private CircuitBreaker(int failureThreshold, TimeSpan? cooldown, TimeProvider? timeProvider, int halfOpenMaxTrials, int successesToClose)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(failureThreshold, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(halfOpenMaxTrials, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(successesToClose, 1);
 
         _failureThreshold = failureThreshold;
+        _halfOpenMaxTrials = halfOpenMaxTrials;
+        _successesToClose = successesToClose;
         _cooldown = cooldown ?? DefaultCooldown;
         ArgumentOutOfRangeException.ThrowIfLessThan(_cooldown, TimeSpan.Zero);
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -84,6 +107,21 @@ public sealed class CircuitBreaker
     /// </summary>
     /// <param name="ticket">The admission record when the call is admitted; otherwise default.</param>
     /// <returns>True when the call may proceed.</returns>
+    /// <summary>Whether <see cref="TryEnter"/> would admit a call now. Takes no trial.</summary>
+    public bool WouldAllow()
+    {
+        lock (_gate)
+        {
+            RefreshLocked();
+            return _state switch
+            {
+                BreakerState.Closed => true,
+                BreakerState.HalfOpen => _trialsInFlight < _halfOpenMaxTrials,
+                _ => false,
+            };
+        }
+    }
+
     public bool TryEnter(out BreakerTicket ticket)
     {
         lock (_gate)
@@ -95,8 +133,8 @@ public sealed class CircuitBreaker
                     ticket = new BreakerTicket(_generation, IsTrial: false);
                     return true;
 
-                case BreakerState.HalfOpen when !_trialInFlight:
-                    _trialInFlight = true;
+                case BreakerState.HalfOpen when _trialsInFlight < _halfOpenMaxTrials:
+                    _trialsInFlight++;
                     ticket = new BreakerTicket(_generation, IsTrial: true);
                     return true;
 
@@ -121,12 +159,16 @@ public sealed class CircuitBreaker
 
             if (ticket.IsTrial)
             {
-                _trialInFlight = false;
+                if (_trialsInFlight > 0)
+                {
+                    _trialsInFlight--;
+                }
+
                 if (failed)
                 {
                     OpenLocked();
                 }
-                else
+                else if (++_trialSuccesses >= _successesToClose)
                 {
                     CloseLocked();
                 }
@@ -157,9 +199,9 @@ public sealed class CircuitBreaker
     {
         lock (_gate)
         {
-            if (ticket.IsTrial && ticket.Generation == _generation)
+            if (ticket.IsTrial && ticket.Generation == _generation && _trialsInFlight > 0)
             {
-                _trialInFlight = false;
+                _trialsInFlight--;
             }
         }
     }
@@ -170,7 +212,8 @@ public sealed class CircuitBreaker
         if (_state == BreakerState.Open && _timeProvider.GetUtcNow() - _openedAt >= _cooldown)
         {
             _state = BreakerState.HalfOpen;
-            _trialInFlight = false;
+            _trialsInFlight = 0;
+            _trialSuccesses = 0;
             _generation++;
         }
     }
@@ -180,7 +223,8 @@ public sealed class CircuitBreaker
         _state = BreakerState.Open;
         _openedAt = _timeProvider.GetUtcNow();
         _consecutiveFailures = 0;
-        _trialInFlight = false;
+        _trialsInFlight = 0;
+        _trialSuccesses = 0;
         _generation++;
     }
 
@@ -188,7 +232,27 @@ public sealed class CircuitBreaker
     {
         _state = BreakerState.Closed;
         _consecutiveFailures = 0;
-        _trialInFlight = false;
+        _trialsInFlight = 0;
+        _trialSuccesses = 0;
         _generation++;
     }
+}
+
+/// <summary>
+/// Tuning for <see cref="CircuitBreaker"/> beyond the single-trial default. With <see cref="HalfOpenMaxTrials"/> and
+/// <see cref="SuccessesToClose"/> both 1 the breaker behaves exactly like the parameterless constructor.
+/// </summary>
+public sealed record CircuitBreakerOptions
+{
+    /// <summary>Consecutive failures that open the breaker.</summary>
+    public int FailureThreshold { get; init; } = CircuitBreaker.DefaultFailureThreshold;
+
+    /// <summary>How long the breaker stays open before going half-open.</summary>
+    public TimeSpan Cooldown { get; init; } = CircuitBreaker.DefaultCooldown;
+
+    /// <summary>How many trial calls may be in flight at once while half-open.</summary>
+    public int HalfOpenMaxTrials { get; init; } = 1;
+
+    /// <summary>How many passing trials close a half-open breaker.</summary>
+    public int SuccessesToClose { get; init; } = 1;
 }
