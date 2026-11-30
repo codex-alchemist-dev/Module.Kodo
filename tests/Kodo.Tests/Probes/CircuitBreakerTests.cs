@@ -162,4 +162,64 @@ public sealed class CircuitBreakerTests
         Assert.Equal(BreakerState.Open, breaker.State);
         return breaker;
     }
+
+    private static CircuitBreaker HalfOpen(FakeTimeProvider time, int maxTrials, int successesToClose)
+    {
+        var breaker = new CircuitBreaker(
+            new CircuitBreakerOptions { FailureThreshold = 1, Cooldown = TimeSpan.FromSeconds(10), HalfOpenMaxTrials = maxTrials, SuccessesToClose = successesToClose },
+            time);
+        Assert.True(breaker.TryEnter(out BreakerTicket first));
+        breaker.Record(first, failed: true);
+        time.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(BreakerState.HalfOpen, breaker.State);
+        return breaker;
+    }
+
+    [Fact]
+    public void HalfOpenAdmitsUpToTheConfiguredNumberOfTrials()
+    {
+        var breaker = HalfOpen(new FakeTimeProvider(), maxTrials: 2, successesToClose: 1);
+
+        Assert.True(breaker.WouldAllow());
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        Assert.True(a.IsTrial && b.IsTrial);
+        Assert.False(breaker.WouldAllow());
+        Assert.False(breaker.TryEnter(out _));
+    }
+
+    [Fact]
+    public void ClosesOnlyAfterTheConfiguredNumberOfPassingTrials()
+    {
+        var breaker = HalfOpen(new FakeTimeProvider(), maxTrials: 1, successesToClose: 2);
+
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        breaker.Record(a, failed: false);
+        Assert.Equal(BreakerState.HalfOpen, breaker.State);
+
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        breaker.Record(b, failed: false);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void AFailingTrialReopensEvenWhenMoreSuccessesAreNeeded()
+    {
+        var breaker = HalfOpen(new FakeTimeProvider(), maxTrials: 2, successesToClose: 2);
+
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        breaker.Record(a, failed: false);
+        breaker.Record(b, failed: true);
+
+        Assert.Equal(BreakerState.Open, breaker.State);
+        Assert.False(breaker.WouldAllow());
+    }
+
+    [Fact]
+    public void RejectsInvalidOptions()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { HalfOpenMaxTrials = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { SuccessesToClose = 0 }));
+    }
 }
