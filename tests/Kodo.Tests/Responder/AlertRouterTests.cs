@@ -403,6 +403,54 @@ public sealed class AlertRouterTests
         Assert.All(outcomes, o => Assert.Equal(AlertSendOutcome.Failed, o.Outcome));
     }
 
+    [Fact]
+    public void ConcurrentRoutesOfOneFingerprintDeliverExactlyOnce()
+    {
+        (AlertRouter router, _) = Make(new AlertOptions { GroupWindow = TimeSpan.Zero });
+        KodoAlert alert = Alert();
+        AlertRouteResult[] results = new AlertRouteResult[64];
+
+        Parallel.For(0, results.Length, new ParallelOptions { MaxDegreeOfParallelism = 16 }, i => results[i] = router.Route(alert));
+
+        Assert.Equal(1, results.Count(r => r.Decision == AlertDecision.Delivered));
+        Assert.Equal(results.Length - 1, results.Count(r => r.Reason == "duplicate"));
+    }
+
+    [Fact]
+    public void ConcurrentMixedCallsKeepIdsUniqueAndStateConsistent()
+    {
+        (AlertRouter router, _) = Make(new AlertOptions
+        {
+            GroupWindow = TimeSpan.Zero,
+            MaxPerChannel = 100_000,
+            MaxCriticalPerChannel = 100_000,
+            MaxTracked = 100_000,
+        });
+        const int Count = 400;
+        AlertRouteResult[] results = new AlertRouteResult[Count];
+
+        Parallel.For(0, Count, new ParallelOptions { MaxDegreeOfParallelism = 16 }, i =>
+        {
+            results[i] = router.Route(Alert($"host.disk.free:{i}", severity: AlertSeverity.Critical));
+            _ = router.PendingAcknowledgements;
+            _ = router.Escalate();
+            _ = router.FlushGroups();
+            _ = router.BreakerStateOf(AlertChannelKind.InClient);
+            foreach (AlertDelivery delivery in results[i].Deliveries)
+            {
+                router.RecordResult(delivery, failed: false);
+            }
+        });
+
+        Assert.All(results, r => Assert.Equal(AlertDecision.Delivered, r.Decision));
+        Assert.Equal(Count, results.Select(r => r.AlertId).Distinct().Count());
+        Assert.Equal(results.Sum(r => r.Deliveries.Count), results.SelectMany(r => r.Deliveries).Select(d => d.DeliveryId).Distinct().Count());
+        Assert.Equal(Count, router.PendingAcknowledgements);
+
+        Parallel.For(0, Count, new ParallelOptions { MaxDegreeOfParallelism = 16 }, i => Assert.True(router.Acknowledge($"host.disk.free:{i}")));
+        Assert.Equal(0, router.PendingAcknowledgements);
+    }
+
     private sealed class FakeChannel(AlertChannelKind kind, AlertSendOutcome outcome) : IAlertChannel
     {
         public AlertChannelKind Kind { get; } = kind;
