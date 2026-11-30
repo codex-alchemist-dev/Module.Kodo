@@ -381,4 +381,34 @@ public sealed class SlotSwitcherPromoteTests
         Assert.Equal(SentinelCauses.ActivePointerNotVerified, rig.Switcher.Status.Cause);
         Assert.Empty(rig.Launcher.Calls);
     }
+
+    [Fact]
+    public async Task OperatorRollbackReturnsToThePreviousSlotAndStaysRunning()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA, byte[] pointerB) = await ActiveAWithCandidateB();
+        await rig.Switcher.PromoteAsync(pointerB, CancellationToken.None);
+
+        PromotionOutcome outcome = await rig.Switcher.RollBackAsync(CancellationToken.None);
+
+        Assert.Equal(PromotionOutcome.RolledBack, outcome);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+        Assert.Equal(pointerB, rig.Store.Root[RuntimeLayout.PreviousPointerFileName]);
+        Assert.Equal(SentinelPhases.Running, rig.Switcher.Status.Phase);
+        Assert.Equal(SentinelHarness.SlotA, rig.Switcher.Status.ActiveSlot);
+        Assert.Null(rig.Switcher.Status.Cause);
+        Assert.Equal(SentinelCauses.OperatorRollback, rig.Journal.Events[^1].Cause);
+    }
+
+    [Fact]
+    public async Task OperatorRollbackWithNoPreviousSlotChangesNothing()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA, _) = await ActiveAWithCandidateB();
+
+        PromotionOutcome outcome = await rig.Switcher.RollBackAsync(CancellationToken.None);
+
+        Assert.Equal(PromotionOutcome.Rejected, outcome);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+        Assert.Equal(SentinelPhases.Running, rig.Switcher.Status.Phase);
+        Assert.Empty(rig.Log);
+    }
 }
