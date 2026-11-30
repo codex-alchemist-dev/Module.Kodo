@@ -222,4 +222,34 @@ public sealed class CircuitBreakerTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { HalfOpenMaxTrials = 0 }));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { SuccessesToClose = 0 }));
     }
+
+    [Fact]
+    public void SnapshotReportsFailuresAndWhenTheStateChanged()
+    {
+        var time = new FakeTimeProvider();
+        var breaker = new CircuitBreaker(failureThreshold: 2, cooldown: TimeSpan.FromSeconds(10), timeProvider: time);
+        var start = time.GetUtcNow();
+
+        Assert.Equal((BreakerState.Closed, 0, start), breaker.Snapshot());
+
+        Assert.True(breaker.TryEnter(out BreakerTicket a));
+        breaker.Record(a, failed: true);
+        Assert.Equal(1, breaker.Snapshot().ConsecutiveFailures);
+
+        time.Advance(TimeSpan.FromSeconds(3));
+        Assert.True(breaker.TryEnter(out BreakerTicket b));
+        breaker.Record(b, failed: true);
+        var opened = time.GetUtcNow();
+        Assert.Equal((BreakerState.Open, 2, opened), breaker.Snapshot());
+
+        time.Advance(TimeSpan.FromSeconds(25));
+        Assert.Equal((BreakerState.HalfOpen, 2, opened + TimeSpan.FromSeconds(10)), breaker.Snapshot());
+
+        Assert.True(breaker.TryEnter(out BreakerTicket trial));
+        breaker.Record(trial, failed: false);
+        var snapshot = breaker.Snapshot();
+        Assert.Equal(BreakerState.Closed, snapshot.State);
+        Assert.Equal(0, snapshot.ConsecutiveFailures);
+        Assert.Equal(time.GetUtcNow(), snapshot.LastChangedAt);
+    }
 }
