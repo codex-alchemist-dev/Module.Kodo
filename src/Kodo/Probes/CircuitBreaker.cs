@@ -52,6 +52,7 @@ public sealed class CircuitBreaker
     private int _trialsInFlight;
     private int _trialSuccesses;
     private int _generation;
+    private DateTimeOffset _lastChangedAt;
 
     /// <summary>Creates a breaker in the closed state.</summary>
     /// <param name="failureThreshold">Consecutive failures that open the breaker. At least 1.</param>
@@ -86,6 +87,7 @@ public sealed class CircuitBreaker
         _cooldown = cooldown ?? DefaultCooldown;
         ArgumentOutOfRangeException.ThrowIfLessThan(_cooldown, TimeSpan.Zero);
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _lastChangedAt = _timeProvider.GetUtcNow();
     }
 
     /// <summary>The current state. An open breaker whose cooldown has passed reads as half-open.</summary>
@@ -119,6 +121,20 @@ public sealed class CircuitBreaker
                 BreakerState.HalfOpen => _trialsInFlight < _halfOpenMaxTrials,
                 _ => false,
             };
+        }
+    }
+
+    /// <summary>
+    /// A consistent read of the breaker for a status display: its state, the consecutive failures counted since it last
+    /// closed (kept while it is open or half-open), and when the state last changed. Half-open is stamped with the moment
+    /// the cooldown ended, not the moment someone looked.
+    /// </summary>
+    public (BreakerState State, int ConsecutiveFailures, DateTimeOffset LastChangedAt) Snapshot()
+    {
+        lock (_gate)
+        {
+            RefreshLocked();
+            return (_state, _consecutiveFailures, _lastChangedAt);
         }
     }
 
@@ -212,6 +228,7 @@ public sealed class CircuitBreaker
         if (_state == BreakerState.Open && _timeProvider.GetUtcNow() - _openedAt >= _cooldown)
         {
             _state = BreakerState.HalfOpen;
+            _lastChangedAt = _openedAt + _cooldown;
             _trialsInFlight = 0;
             _trialSuccesses = 0;
             _generation++;
@@ -222,7 +239,7 @@ public sealed class CircuitBreaker
     {
         _state = BreakerState.Open;
         _openedAt = _timeProvider.GetUtcNow();
-        _consecutiveFailures = 0;
+        _lastChangedAt = _openedAt;
         _trialsInFlight = 0;
         _trialSuccesses = 0;
         _generation++;
@@ -231,6 +248,7 @@ public sealed class CircuitBreaker
     private void CloseLocked()
     {
         _state = BreakerState.Closed;
+        _lastChangedAt = _timeProvider.GetUtcNow();
         _consecutiveFailures = 0;
         _trialsInFlight = 0;
         _trialSuccesses = 0;
