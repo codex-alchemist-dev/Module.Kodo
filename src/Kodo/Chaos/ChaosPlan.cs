@@ -3,31 +3,6 @@ using Cdax.Kodo.Export;
 
 namespace Cdax.Kodo.Chaos;
 
-/// <summary>The fault kinds of the signed catalogue (doc 46 section 17.3). The catalogue itself and the concrete faults are not built.</summary>
-public enum ChaosFault
-{
-    /// <summary>Kills a module.</summary>
-    KillModule,
-
-    /// <summary>Slows a dependency.</summary>
-    SlowDependency,
-
-    /// <summary>Drops wire frames.</summary>
-    DropWireFrames,
-
-    /// <summary>Fills a disk.</summary>
-    FillDisk,
-
-    /// <summary>Skews the clock.</summary>
-    SkewClock,
-
-    /// <summary>Pauses the gateway.</summary>
-    PauseGateway,
-
-    /// <summary>Corrupts a slot copy.</summary>
-    CorruptSlotCopy,
-}
-
 /// <summary>Why a running experiment must stop (doc 46 section 17.7).</summary>
 public enum ChaosAbortCondition
 {
@@ -48,11 +23,11 @@ public enum ChaosAbortCondition
 }
 
 /// <summary>
-/// One experiment: a fault, a hypothesis (the expected state transition and recovery time), a blast-radius limit, a bounded duration
+/// One experiment: an action, a hypothesis (the expected state transition and recovery time), a blast-radius limit, a bounded duration
 /// and an abort deadline (section 17.3).
 /// </summary>
 /// <param name="Id">An identifier, unique in the plan.</param>
-/// <param name="Fault">The fault from the catalogue.</param>
+/// <param name="Action">The action, which must be in the catalogue the plan is checked against.</param>
 /// <param name="ExpectedState">The state the hypothesis expects the sandbox to reach.</param>
 /// <param name="ExpectedRecovery">The recovery time the hypothesis expects.</param>
 /// <param name="Duration">How long the fault is held.</param>
@@ -61,7 +36,7 @@ public enum ChaosAbortCondition
 /// <param name="AbortConditions">The conditions the plan names. The always-enforced ones apply whether or not they are listed.</param>
 public sealed record ChaosExperiment(
     string Id,
-    ChaosFault Fault,
+    ChaosActionId Action,
     KodoState ExpectedState,
     TimeSpan ExpectedRecovery,
     TimeSpan Duration,
@@ -78,10 +53,13 @@ public sealed record ChaosPlan(string Id, string TargetId, IReadOnlyList<ChaosEx
 /// <summary>Plan checks. Stable codes only.</summary>
 public static class ChaosPlanValidator
 {
-    /// <summary>The codes for everything wrong with a plan against the settings, in a fixed order. Empty when the plan is acceptable.</summary>
-    public static IReadOnlyList<string> Validate(ChaosPlan? plan, ChaosSettings settings)
+    private static readonly ChaosActionCatalogue _defaultActions = new();
+
+    /// <summary>The codes for everything wrong with a plan against the settings, in a fixed order. Empty when the plan is acceptable. Without a catalogue only the built-in actions are accepted.</summary>
+    public static IReadOnlyList<string> Validate(ChaosPlan? plan, ChaosSettings settings, IChaosActionCatalogue? actions = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        actions ??= _defaultActions;
         List<string> codes = [];
         if (plan is null || !IsIdentifier(plan.Id) || plan.Experiments is null)
         {
@@ -103,7 +81,7 @@ public static class ChaosPlanValidator
         bool abort = false;
         foreach (ChaosExperiment? experiment in plan.Experiments)
         {
-            if (experiment is null || !IsIdentifier(experiment.Id) || !seen.Add(experiment.Id) || !Enum.IsDefined(experiment.Fault)
+            if (experiment is null || !IsIdentifier(experiment.Id) || !seen.Add(experiment.Id) || !actions.Contains(experiment.Action)
                 || !Enum.IsDefined(experiment.ExpectedState) || experiment.ExpectedState == KodoState.Frozen
                 || experiment.ExpectedRecovery <= TimeSpan.Zero || experiment.AbortConditions is null
                 || experiment.AbortConditions.Any(c => !Enum.IsDefined(c)))

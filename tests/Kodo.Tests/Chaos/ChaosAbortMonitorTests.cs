@@ -11,7 +11,7 @@ public sealed class ChaosAbortMonitorTests
     private static readonly DateTimeOffset _start = new(2026, 11, 22, 12, 0, 0, TimeSpan.Zero);
 
     private static readonly ChaosExperiment _experiment =
-        new("exp-1", ChaosFault.SlowDependency, KodoState.Degraded, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), 10, TimeSpan.FromSeconds(10), []);
+        new("exp-1", ChaosActionId.SlowDependency, KodoState.Degraded, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), 10, TimeSpan.FromSeconds(10), []);
 
     private static ChaosRunState Run(
         KodoObservation? observation = null,
@@ -74,7 +74,7 @@ public sealed class ChaosAbortMonitorTests
     public void AnInjectorIsOnlyAnInterfaceAndCarriesTheAuditDigest()
     {
         Assert.True(typeof(IChaosInjector).IsInterface);
-        ChaosInjection injection = new("run-1", "exp-1", ChaosFault.KillModule, "sandbox:a", 10, TimeSpan.FromMinutes(1), new string('a', 64));
+        ChaosInjection injection = new("run-1", "exp-1", ChaosActionId.KillModule, "sandbox:a", 10, TimeSpan.FromMinutes(1), new string('a', 64));
         Assert.Equal(64, injection.AuditDigest.Length);
     }
 }

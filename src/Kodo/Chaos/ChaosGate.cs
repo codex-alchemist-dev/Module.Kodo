@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Incidents;
 
@@ -68,11 +69,11 @@ public static class ChaosCauses
 }
 
 /// <summary>A request to start chaos. The caller (the API layer) fills the person's facts from the role and step-up services.</summary>
-/// <param name="ActorId">Who asks.</param>
+/// <param name="Actor">Who asks, and for whom they act when it is not for themselves.</param>
 /// <param name="HasEnablePermission">The person holds <c>kodo.chaos.enable</c>.</param>
 /// <param name="StepUpVerifiedAt">When the person last completed step-up, or null if not.</param>
 /// <param name="Plan">The plan to run.</param>
-public sealed record ChaosRequest(string ActorId, bool HasEnablePermission, DateTimeOffset? StepUpVerifiedAt, ChaosPlan Plan);
+public sealed record ChaosRequest(PrincipalAction Actor, bool HasEnablePermission, DateTimeOffset? StepUpVerifiedAt, ChaosPlan Plan);
 
 /// <summary>The gate's answer: allowed, or every reason it refused, in a fixed order.</summary>
 /// <param name="Allowed">Whether chaos may start.</param>
@@ -98,7 +99,8 @@ public static class ChaosGate
     /// <param name="incident">The open incident, or null. Any open incident refuses (the freeze blocks <see cref="FrozenAction.ChaosEnable"/>).</param>
     /// <param name="observation">The current observation, or null when it is not known. Null refuses.</param>
     /// <param name="now">The current time. Passed in; no clock is read.</param>
-    public static ChaosDecision Evaluate(ChaosSettings settings, ChaosRequest? request, IncidentRecord? incident, KodoObservation? observation, DateTimeOffset now)
+    /// <param name="actions">The actions the host knows, or null for the built-in ones only.</param>
+    public static ChaosDecision Evaluate(ChaosSettings settings, ChaosRequest? request, IncidentRecord? incident, KodoObservation? observation, DateTimeOffset now, IChaosActionCatalogue? actions = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         List<string> codes = [];
@@ -150,7 +152,7 @@ public static class ChaosGate
             codes.Add(ChaosCauses.TargetNotSandbox);
         }
 
-        codes.AddRange(ChaosPlanValidator.Validate(request.Plan, settings));
+        codes.AddRange(ChaosPlanValidator.Validate(request.Plan, settings, actions));
         return codes.Count == 0 ? new ChaosDecision(true, [ChaosCauses.Allowed]) : new ChaosDecision(false, codes);
 
         static ChaosDecision Refuse(string code) => new(false, [code]);

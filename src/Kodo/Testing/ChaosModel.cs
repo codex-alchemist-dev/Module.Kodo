@@ -1,29 +1,6 @@
+using Cdax.Kodo.Chaos;
+
 namespace Cdax.Kodo.Testing;
-
-/// <summary>The experiment kinds of the chaos catalogue (doc 46 section 17.3).</summary>
-public enum ChaosFaultKind
-{
-    /// <summary>Kill a module.</summary>
-    KillModule,
-
-    /// <summary>Slow a dependency down.</summary>
-    SlowDependency,
-
-    /// <summary>Drop frames.</summary>
-    DropFrames,
-
-    /// <summary>Fill a disk.</summary>
-    FillDisk,
-
-    /// <summary>Skew the clock.</summary>
-    SkewClock,
-
-    /// <summary>Pause the gateway.</summary>
-    PauseGateway,
-
-    /// <summary>Corrupt one slot copy. Sandbox only, always.</summary>
-    CorruptSlotCopy,
-}
 
 /// <summary>
 /// Chaos mode options (doc 46 section 17.3). Chaos is off by default and has no kinds by default: nothing can run until an
@@ -38,7 +15,7 @@ public sealed record ChaosOptions
     public bool Enabled { get; init; }
 
     /// <summary>The allow-list of kinds. Empty means nothing may run.</summary>
-    public IReadOnlySet<ChaosFaultKind> AllowedKinds { get; init; } = new HashSet<ChaosFaultKind>();
+    public IReadOnlySet<ChaosActionId> AllowedKinds { get; init; } = new HashSet<ChaosActionId>();
 
     /// <summary>Seed of the random choices, so a run can be replayed.</summary>
     public int Seed { get; init; }
@@ -119,7 +96,7 @@ public interface IChaosGate
 /// <param name="StartedAt">When the experiment was started.</param>
 public sealed record ChaosExperiment(
     int Sequence,
-    ChaosFaultKind Kind,
+    ChaosActionId Kind,
     int IntensityPercent,
     TimeSpan MaxDuration,
     DateTimeOffset StartedAt);

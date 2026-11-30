@@ -3,9 +3,15 @@
     <TargetFrameworks>net11.0</TargetFrameworks>
     <TargetFrameworks Condition="'$(IncludeNet12)' == 'true'">net11.0;net12.0</TargetFrameworks>
     <RootNamespace>Cdax.Kodo</RootNamespace>
-    <!-- Standalone core: no reference to any host. Wire DTOs live under Cdax.Kodo.Contracts in this project. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Standalone core: no reference to any host; Cdax.Core is the one shared dependency. Wire DTOs live under Cdax.Kodo.Contracts in this project. -->
+  </PropertyGroup>
+  <!-- One Cdax.Core per build. A host sets CdaxCorePath (see Directory.Build.props); standalone, the nested submodule is used. -->
+  <PropertyGroup>
+    <CdaxCorePath Condition="'$(CdaxCorePath)' == ''">$(MSBuildThisFileDirectory)../../external/Cdax.Core</CdaxCorePath>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="$(CdaxCorePath)/src/Cdax.Core/Cdax.Core.csproj" />
     <ProjectReference Include="..\Cdax.Kodo.Contracts\Cdax.Kodo.Contracts.csproj" />
   </ItemGroup>
 </Project>

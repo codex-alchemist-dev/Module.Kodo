@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Cdax.Core;
 using Cdax.Kodo.Responder;
 using Cdax.Kodo.Rings;
 using Microsoft.Extensions.Time.Testing;
@@ -196,7 +197,7 @@ public sealed class RingRolloutTests
         async Task<RingResumeResult> Ask(ApprovalResult? answer, HashSet<string>? controls = null)
         {
             ApprovalRingResumeGate gate = new(new FakeGate(answer));
-            return await gate.RequestResumeAsync(new RingResumeRequest(decision, "owner-1", controls ?? approver), TestContext.Current.CancellationToken);
+            return await gate.RequestResumeAsync(new RingResumeRequest(decision, Principal.User("owner-1"), controls ?? approver), TestContext.Current.CancellationToken);
         }
 
         Assert.Equal("missing_control", (await Ask(null, [KodoControls.RunbookRun])).Refusal);
@@ -220,7 +221,7 @@ public sealed class RingRolloutTests
         FakeGate fake = new(new ApprovalResult(ApprovalDecision.Pending, "a1", ApprovalRingResumeGate.RequestDigest(decision), false));
 
         await new ApprovalRingResumeGate(fake).RequestResumeAsync(
-            new RingResumeRequest(decision, "owner-1", new HashSet<string> { KodoControls.RunbookApprove }), TestContext.Current.CancellationToken);
+            new RingResumeRequest(decision, Principal.User("owner-1"), new HashSet<string> { KodoControls.RunbookApprove }), TestContext.Current.CancellationToken);
 
         ApprovalRequest sent = Assert.Single(fake.Requests);
         Assert.True(sent.RequireStepUp);

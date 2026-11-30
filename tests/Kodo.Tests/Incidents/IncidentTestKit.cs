@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Incidents;
 using Cdax.Kodo.Responder;
 using Cdax.Kodo.Tests.Responder;
@@ -173,14 +174,14 @@ internal sealed class IncidentHarness
 
     public static IncidentOpenRequest ManualOpen(IReadOnlySet<string>? controls = null, string cause = "host.disk.free:data") =>
         new(
-            IncidentTrigger.Manual, cause, "Data disk full", AlertSeverity.Critical, "owner", "owner_declared",
+            IncidentTrigger.Manual, cause, "Data disk full", AlertSeverity.Critical, Principal.User("owner"), "owner_declared",
             ["host"], ["host.disk.free:data"], controls ?? Controls(KodoControls.IncidentEnter));
 
     public static IncidentOpenRequest AutoOpen(IncidentTrigger trigger = IncidentTrigger.IntegrityFailure, string cause = "kodo.self.signature_verify") =>
-        new(trigger, cause, "Integrity failure", AlertSeverity.Warning, "ignored", "auto_trigger", ["kodo"], [], Controls());
+        new(trigger, cause, "Integrity failure", AlertSeverity.Warning, Principal.User("ignored"), "auto_trigger", ["kodo"], [], Controls());
 
     public static IncidentAdvanceRequest Advance(string id, IncidentPhase to, IReadOnlySet<string>? controls = null, DateTimeOffset? green = null) =>
-        new(id, to, "owner", "step", controls ?? Controls(), green);
+        new(id, to, Principal.User("owner"), "step", controls ?? Controls(), green);
 
     /// <summary>Opens an automatic incident and walks it to the phase asked for. Exit is approved when the gate approves.</summary>
     public async Task<IncidentRecord> WalkAsync(IncidentController controller, IncidentPhase target)

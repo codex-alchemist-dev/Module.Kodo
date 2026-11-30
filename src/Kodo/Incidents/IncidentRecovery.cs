@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Responder;
 
@@ -90,7 +91,7 @@ public sealed record IncidentChecklistItem(string RunbookId, int Version, string
 /// <summary>A request to start one of the incident's runbooks.</summary>
 /// <param name="IncidentId">The incident.</param>
 /// <param name="RunbookId">The runbook; it must be in the incident's plan.</param>
-/// <param name="Starter">Who starts it, as an identifier.</param>
+/// <param name="Starter">Who starts it.</param>
 /// <param name="GrantedControls">The controls the starter holds. The runbook's own control is checked by the Responder.</param>
 /// <param name="Inputs">Identifier inputs for the runner.</param>
 /// <param name="InputsTainted">True when any input came from untrusted content (section 16.2).</param>
@@ -98,7 +99,7 @@ public sealed record IncidentChecklistItem(string RunbookId, int Version, string
 public sealed record IncidentRecoveryRequest(
     string IncidentId,
     string RunbookId,
-    string Starter,
+    Principal Starter,
     IReadOnlySet<string> GrantedControls,
     IReadOnlyDictionary<string, string> Inputs,
     bool InputsTainted,

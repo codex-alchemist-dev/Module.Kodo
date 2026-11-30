@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Incidents;
 using Cdax.Kodo.Responder;
 
@@ -18,11 +19,11 @@ public sealed class IncidentControllerTests
         Assert.Equal("inc-000001", record.Id);
         Assert.Equal(IncidentPhase.Frozen, record.Phase);
         Assert.Equal(AlertSeverity.Critical, record.Severity);
-        Assert.Equal("kodo", record.Opener);
+        Assert.Equal(IncidentController.SystemActor, record.Opener);
         Assert.True(record.FreezeApplied);
         Assert.Equal(1, h.Freeze.Applied);
         IncidentTransition t = Assert.Single(record.Transitions);
-        Assert.Equal((IncidentPhase.Opened, IncidentPhase.Frozen, "kodo", "freeze_applied"), (t.From, t.To, t.Actor, t.Reason));
+        Assert.Equal((IncidentPhase.Opened, IncidentPhase.Frozen, IncidentController.SystemActor, "freeze_applied"), (t.From, t.To, t.Actor, t.Reason));
         Assert.Equal(h.Clock.GetUtcNow(), t.At);
         Assert.Equal(["incident_opened", "incident_transition"], h.Journal.Entries.Select(e => e.Kind));
     }
@@ -65,7 +66,7 @@ public sealed class IncidentControllerTests
         IncidentResult result = await h.Controller().OpenAsync(IncidentHarness.ManualOpen(), _ct);
 
         Assert.True(result.Ok);
-        Assert.Equal("owner", result.Incident!.Opener);
+        Assert.Equal(Principal.User("owner"), result.Incident!.Opener);
         ApprovalRequest request = Assert.Single(h.Gate.Requests);
         Assert.Equal(KodoControls.IncidentEnter, request.RequiredControl);
         Assert.False(request.RequireStepUp);
@@ -141,7 +142,7 @@ public sealed class IncidentControllerTests
         IncidentResult investigating = await controller.AdvanceAsync(IncidentHarness.Advance(record.Id, IncidentPhase.Investigating), _ct);
         Assert.True(investigating.Ok);
         Assert.Equal(IncidentPhase.Investigating, investigating.Incident!.Phase);
-        Assert.Equal("owner", investigating.Incident.Transitions[^1].Actor);
+        Assert.Equal(Principal.User("owner"), investigating.Incident.Transitions[^1].Actor);
         Assert.Equal("step", investigating.Incident.Transitions[^1].Reason);
 
         IncidentResult recovering = await controller.AdvanceAsync(IncidentHarness.Advance(record.Id, IncidentPhase.Recovering), _ct);
@@ -157,7 +158,7 @@ public sealed class IncidentControllerTests
         IncidentController controller = h.Controller();
         Assert.Equal("unknown_incident", (await controller.AdvanceAsync(IncidentHarness.Advance("inc-000099", IncidentPhase.Investigating), _ct)).Code);
         IncidentRecord record = (await controller.OpenAsync(IncidentHarness.AutoOpen(), _ct)).Incident!;
-        IncidentAdvanceRequest bad = IncidentHarness.Advance(record.Id, IncidentPhase.Investigating) with { Actor = "not valid" };
+        IncidentAdvanceRequest bad = IncidentHarness.Advance(record.Id, IncidentPhase.Investigating) with { Actor = null! };
         Assert.Equal("invalid_request", (await controller.AdvanceAsync(bad, _ct)).Code);
     }
 

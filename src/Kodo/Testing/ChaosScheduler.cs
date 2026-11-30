@@ -1,3 +1,5 @@
+using Cdax.Kodo.Chaos;
+
 namespace Cdax.Kodo.Testing;
 
 /// <summary>
@@ -13,7 +15,7 @@ public sealed class ChaosScheduler
     private readonly IChaosSandbox _sandbox;
     private readonly TimeProvider _time;
     private readonly Random _random;
-    private readonly ChaosFaultKind[] _kinds;
+    private readonly ChaosActionId[] _kinds;
     private readonly Lock _lock = new();
     private DateTimeOffset? _nextDue;
     private int _sequence;
@@ -88,7 +90,7 @@ public sealed class ChaosScheduler
                 return new ChaosDecision(ChaosDecisionKind.NotDue, null, _nextDue);
             }
 
-            ChaosFaultKind kind = _kinds[_random.Next(_kinds.Length)];
+            ChaosActionId kind = _kinds[_random.Next(_kinds.Length)];
             int intensity = _random.Next(1, _options.MaxIntensityPercent + 1);
             ChaosExperiment experiment = new(++_sequence, kind, intensity, _options.MaxExperimentDuration, now);
             _nextDue = now + RandomInterval();

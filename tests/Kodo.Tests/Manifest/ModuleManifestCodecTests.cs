@@ -29,7 +29,7 @@ public sealed class ModuleManifestCodecTests
              "dependencies":{"hard":["audit"],"soft":["kanban"]},
              "health":{"liveness":"builtin","readiness":"builtin","selfTest":{"quickBudgetMs":2000,"fullBudgetMs":30000,"scheduled":"daily"}},
              "probes":["gc.notify_listener"],"runbooks":["runbooks/gc-notify-restart.json"],
-             "permissions":["db.read:gc","kodo.observe"],
+             "permissions":["db.read:orders","kodo.observe"],
              "signature":{"keyId":"release-2026","alg":"Ed25519","value":"abc"}}
             """;
 

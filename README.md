@@ -2,7 +2,7 @@
 
 Kodo is a health module. It runs probes against components, scores their state, keeps a tamper-evident journal of state
 changes, and reports health through a wire contract. It has no host dependency: a host supplies the readings and the
-clock, and Kodo does the rest. It was extracted from the Bazaar platform (`codex-alchemist-dev/Bazaar`, see
+clock, and Kodo does the rest. Its one dependency is `Cdax.Core` (the shared `Principal` type). It was extracted from the Bazaar platform (`codex-alchemist-dev/Bazaar`, see
 `docs/design/46-kodo-health-module.md` and `docs/design/85-extraction-portability.md` there).
 
 ## Projects
@@ -46,11 +46,38 @@ byte[] json = KodoWireCodec.EncodeSnapshot(snapshot);
 KodoStatusSnapshotDto? decoded = KodoWireCodec.DecodeSnapshot(json);
 ```
 
+## Actors and chaos actions
+
+Who did something is a `Cdax.Core.Principal` (`user:dom`, `service:wizard`, `system:kodo`), never free text: incident openers,
+transitions, journal entries, runbook starters, ring resumes. `IncidentController.SystemActor` is `system:kodo`. The chaos gate
+takes a `PrincipalAction` (an actor and, optionally, who it acts for).
+
+The set of chaos actions is open. `ChaosActionId` is a lowercase-hyphen name (`kill-module`); Kodo ships generic built-ins only
+(`kill-module`, `slow-dependency`, `drop-frames`, `fill-disk`, `skew-clock`, `corrupt-slot-copy`). A host adds its own:
+
+```csharp
+using Cdax.Kodo.Chaos;
+
+ChaosActionCatalogue actions = new();
+ChaosActionId pause = actions.Register("pause-service");   // any lowercase-hyphen name
+
+// A plan may use only actions its catalogue holds.
+IReadOnlyList<string> problems = ChaosPlanValidator.Validate(plan, settings, actions);
+ChaosDecision decision = ChaosGate.Evaluate(settings, request, incident, observation, now, actions);
+```
+
+An injector declares the one action it handles through `IChaosInjector.Action`.
+
 ## Build and test
+
+A host that mounts this repo sets `CdaxCorePath` in its own `Directory.Build.props`, so one `Cdax.Core` is used.
+The public API is pinned by `tests/Kodo.Tests/Api/PublicApi.txt` (regenerate with `KODO_UPDATE_API_SNAPSHOT=1`), and
+`VocabularyScanTests` keeps consumer vocabulary out of public names and docs.
 
 Targets .NET 11 (current stable, see `global.json`). CI also builds and tests on the .NET 12 preview (advisory).
 
 ```
+git submodule update --init   # fetches external/Cdax.Core
 dotnet build Module.Kodo.slnx -c Release
 dotnet test Module.Kodo.slnx -c Release
 dotnet format Module.Kodo.slnx --verify-no-changes

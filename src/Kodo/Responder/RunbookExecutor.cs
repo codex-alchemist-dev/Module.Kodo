@@ -622,7 +622,7 @@ public sealed class RunbookExecutor
             return "invalid_run_id";
         }
 
-        if (string.IsNullOrEmpty(request.Starter) || !KodoExportPatterns.IdentifierValue().IsMatch(request.Starter)
+        if (request.Starter is null
             || request.GrantedControls is null || request.Inputs is null || request.Inputs.Count > 16)
         {
             return "invalid_request";

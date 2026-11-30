@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 
 namespace Cdax.Kodo.Responder;
@@ -92,7 +93,7 @@ public sealed record RunbookRunState(
     bool Tainted,
     bool ActionsAttempted,
     RunbookPhase AfterRollback,
-    string Starter,
+    Principal Starter,
     IReadOnlyList<RunbookApprovalRecord> Approvals,
     IReadOnlyDictionary<string, string> Inputs,
     DateTimeOffset StartedAt,
@@ -112,7 +113,8 @@ public sealed record RunbookRunState(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.Never,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    UseStringEnumConverter = true)]
+    UseStringEnumConverter = true,
+    Converters = [typeof(Cdax.Kodo.PrincipalJsonConverter)])]
 [JsonSerializable(typeof(RunbookRunState))]
 internal sealed partial class ResponderJsonContext : JsonSerializerContext
 {
@@ -406,7 +408,7 @@ public interface IApprovalGate
 /// <param name="RunbookId">The runbook.</param>
 /// <param name="RunbookVersion">The version.</param>
 /// <param name="ExpectedDigest">The digest the caller saw, or null. A mismatch means the runbook changed and the start is refused.</param>
-/// <param name="Starter">Who started it, as an identifier.</param>
+/// <param name="Starter">Who started it.</param>
 /// <param name="GrantedControls">The controls the starter holds (the role model answers; the engine only checks the name).</param>
 /// <param name="Inputs">Identifier inputs for the runner.</param>
 /// <param name="InputsTainted">True when any input came from untrusted content (section 16.2). The run then needs approval.</param>
@@ -416,7 +418,7 @@ public sealed record RunbookStartRequest(
     string RunbookId,
     int RunbookVersion,
     string? ExpectedDigest,
-    string Starter,
+    Principal Starter,
     IReadOnlySet<string> GrantedControls,
     IReadOnlyDictionary<string, string> Inputs,
     bool InputsTainted,

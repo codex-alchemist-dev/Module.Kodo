@@ -35,6 +35,17 @@ public sealed class IncidentCodecTests
     }
 
     [Fact]
+    public async Task ActorsAreWrittenAsPrincipalTextAndBadPrincipalTextIsRejected()
+    {
+        string json = Encoding.UTF8.GetString(IncidentCodec.ToUtf8Bytes(await SampleAsync()));
+
+        Assert.Contains("\"opener\":\"system:kodo\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"actor\":\"user:owner\"", json, StringComparison.Ordinal);
+        Assert.False(IncidentCodec.TryParseRecord(Encoding.UTF8.GetBytes(json.Replace("\"opener\":\"system:kodo\"", "\"opener\":\"kodo\"", StringComparison.Ordinal)), out _));
+        Assert.False(IncidentCodec.TryParseRecord(Encoding.UTF8.GetBytes(json.Replace("\"opener\":\"system:kodo\"", "\"opener\":7", StringComparison.Ordinal)), out _));
+    }
+
+    [Fact]
     public async Task UnknownMembersAreRejected()
     {
         string json = Encoding.UTF8.GetString(IncidentCodec.ToUtf8Bytes(await SampleAsync()));

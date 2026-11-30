@@ -9,7 +9,7 @@ internal static partial class ModuleManifestPatterns
     [GeneratedRegex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$", RegexOptions.CultureInvariant)]
     internal static partial Regex SemVer();
 
-    /// <summary>One permission: a dotted name with an optional scope, such as <c>db.read:gc</c> or <c>kodo.observe</c>. No wildcards.</summary>
+    /// <summary>One permission: a dotted name with an optional scope, such as <c>db.read:orders</c> or <c>kodo.observe</c>. No wildcards.</summary>
     [GeneratedRegex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+(:[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*)?$", RegexOptions.CultureInvariant)]
     internal static partial Regex Permission();
 

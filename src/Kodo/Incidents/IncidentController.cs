@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using Cdax.Core;
 using Cdax.Kodo.Responder;
 
 namespace Cdax.Kodo.Incidents;
@@ -10,7 +11,7 @@ namespace Cdax.Kodo.Incidents;
 /// <param name="Cause">The probe id (with an optional scope) or rule that opened it, as an identifier.</param>
 /// <param name="Title">A short plain title, printable ASCII, up to 120 characters.</param>
 /// <param name="Severity">The severity. Automatic entry is always critical.</param>
-/// <param name="Opener">Who opened it, as an identifier. Ignored for automatic entry, which records <c>kodo</c>.</param>
+/// <param name="Opener">Who opened it. Ignored for automatic entry, which records <see cref="IncidentController.SystemActor"/>.</param>
 /// <param name="Reason">Why, as an identifier code.</param>
 /// <param name="Categories">The affected categories (component ids).</param>
 /// <param name="LinkedAlerts">Fingerprints of the alerts that led here.</param>
@@ -20,7 +21,7 @@ public sealed record IncidentOpenRequest(
     string Cause,
     string Title,
     AlertSeverity Severity,
-    string Opener,
+    Principal Opener,
     string Reason,
     IReadOnlyList<string> Categories,
     IReadOnlyList<string> LinkedAlerts,
@@ -29,14 +30,14 @@ public sealed record IncidentOpenRequest(
 /// <summary>A request to move an incident to another phase.</summary>
 /// <param name="IncidentId">The incident.</param>
 /// <param name="To">The phase to enter.</param>
-/// <param name="Actor">Who, as an identifier.</param>
+/// <param name="Actor">Who made the change.</param>
 /// <param name="Reason">Why, as an identifier code.</param>
 /// <param name="GrantedControls">The controls the actor holds. Closing needs <see cref="KodoControls.IncidentExit"/>.</param>
 /// <param name="ProbesGreenSince">For resolving: when every probe that opened the incident became green and stayed green.</param>
 public sealed record IncidentAdvanceRequest(
     string IncidentId,
     IncidentPhase To,
-    string Actor,
+    Principal Actor,
     string Reason,
     IReadOnlySet<string> GrantedControls,
     DateTimeOffset? ProbesGreenSince);
@@ -57,8 +58,8 @@ public sealed record IncidentResult(bool Ok, string Code, IncidentRecord? Incide
 /// </summary>
 public sealed class IncidentController
 {
-    /// <summary>The actor recorded for changes the system makes itself.</summary>
-    public const string SystemActor = "kodo";
+    /// <summary>The actor recorded for changes the system makes itself: <c>system:kodo</c>.</summary>
+    public static Principal SystemActor { get; } = Principal.System("kodo");
 
     private const string _gateRunbook = "kodo.incident";
 
@@ -158,7 +159,7 @@ public sealed class IncidentController
         }
 
         bool manual = request.Trigger == IncidentTrigger.Manual;
-        string opener = manual ? request.Opener : SystemActor;
+        Principal opener = manual ? request.Opener : SystemActor;
         string? approvalId = null;
         if (manual)
         {
@@ -167,7 +168,7 @@ public sealed class IncidentController
                 return Refused("missing_control");
             }
 
-            string digest = Digest("incident-enter", request.Cause, request.Title, request.Opener);
+            string digest = Digest("incident-enter", request.Cause, request.Title, request.Opener.ToString());
             (string? code, approvalId) = await RequireApprovalAsync(
                 $"enter-{digest[..16]}", "enter", "incident.enter", digest, KodoControls.IncidentEnter, _options.EnterRequiresStepUp, cancellationToken)
                 .ConfigureAwait(false);
@@ -273,7 +274,7 @@ public sealed class IncidentController
     public async ValueTask<IncidentResult> AdvanceAsync(IncidentAdvanceRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!IncidentText.IsIdentifier(request.Actor) || !IncidentText.IsIdentifier(request.Reason) || request.GrantedControls is null)
+        if (request.Actor is null || !IncidentText.IsIdentifier(request.Reason) || request.GrantedControls is null)
         {
             return Refused("invalid_request");
         }
@@ -354,10 +355,10 @@ public sealed class IncidentController
     }
 
     /// <summary>Links a runbook run to the incident and, from investigating, moves it to recovering. Journalled first, saved second.</summary>
-    public async ValueTask<IncidentResult> LinkRunAsync(string incidentId, IncidentRunLink link, string actor, CancellationToken cancellationToken)
+    public async ValueTask<IncidentResult> LinkRunAsync(string incidentId, IncidentRunLink link, Principal actor, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(link);
-        if (!IncidentText.IsIdentifier(actor) || !IncidentText.IsIdentifier(link.RunId) || !IncidentText.IsComponent(link.RunbookId))
+        if (actor is null || !IncidentText.IsIdentifier(link.RunId) || !IncidentText.IsComponent(link.RunbookId))
         {
             return Refused("invalid_request");
         }
@@ -508,7 +509,7 @@ public sealed class IncidentController
         };
     }
 
-    private async ValueTask<string?> CommitAsync(IncidentRecord record, string kind, string actor, string detail, CancellationToken cancellationToken)
+    private async ValueTask<string?> CommitAsync(IncidentRecord record, string kind, Principal actor, string detail, CancellationToken cancellationToken)
     {
         try
         {
@@ -532,7 +533,7 @@ public sealed class IncidentController
         return null;
     }
 
-    private async ValueTask TryJournalAsync(IncidentRecord record, string kind, string actor, string detail, CancellationToken cancellationToken)
+    private async ValueTask TryJournalAsync(IncidentRecord record, string kind, Principal actor, string detail, CancellationToken cancellationToken)
     {
         try
         {
@@ -567,7 +568,7 @@ public sealed class IncidentController
         }
     }
 
-    private static IncidentRecord Step(IncidentRecord record, IncidentPhase to, DateTimeOffset now, string actor, string reason, string? approvalId) =>
+    private static IncidentRecord Step(IncidentRecord record, IncidentPhase to, DateTimeOffset now, Principal actor, string reason, string? approvalId) =>
         record with
         {
             Phase = to,
@@ -588,7 +589,7 @@ public sealed class IncidentController
             return "invalid_request";
         }
 
-        return !IncidentText.IsIdentifier(r.Cause) || !IncidentText.IsTitle(r.Title) || !IncidentText.IsIdentifier(r.Opener)
+        return !IncidentText.IsIdentifier(r.Cause) || !IncidentText.IsTitle(r.Title) || r.Opener is null
             || !IncidentText.IsIdentifier(r.Reason)
             || r.Categories.Count > IncidentRecord.MaxCategories || !r.Categories.All(IncidentText.IsComponent)
             || r.LinkedAlerts.Count > IncidentRecord.MaxLinkedAlerts || !r.LinkedAlerts.All(IncidentText.IsIdentifier)

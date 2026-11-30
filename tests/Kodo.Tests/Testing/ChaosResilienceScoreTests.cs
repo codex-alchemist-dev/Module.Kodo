@@ -1,4 +1,5 @@
 using Cdax.Kodo.Testing;
+using ChaosActionId = Cdax.Kodo.Chaos.ChaosActionId;
 
 namespace Cdax.Kodo.Tests.Testing;
 
@@ -16,7 +17,7 @@ public sealed class ChaosResilienceScoreTests
         bool? runbook = null,
         ChaosOutcome outcome = ChaosOutcome.Completed,
         int sequence = 1) =>
-        new(new ChaosExperiment(sequence, ChaosFaultKind.KillModule, 10, TimeSpan.FromMinutes(1), DateTimeOffset.UnixEpoch),
+        new(new ChaosExperiment(sequence, ChaosActionId.KillModule, 10, TimeSpan.FromMinutes(1), DateTimeOffset.UnixEpoch),
             outcome, held, recovery ?? TimeSpan.FromSeconds(30), dataOk, alert, unexpected, runbook);
 
     [Fact]

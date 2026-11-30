@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Evaluator;
 using Cdax.Kodo.Incidents;
 using Cdax.Kodo.Responder;
@@ -44,7 +45,7 @@ public sealed class IncidentRecoveryTests
             new(
                 id,
                 runbook,
-                "owner",
+                Principal.User("owner"),
                 IncidentHarness.Controls(controls ?? [KodoControls.RunbookRun]),
                 new Dictionary<string, string>(StringComparer.Ordinal),
                 tainted,

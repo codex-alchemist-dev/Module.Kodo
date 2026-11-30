@@ -56,12 +56,10 @@ public sealed class CircuitBreaker
     private int _generation;
     private DateTimeOffset _lastChangedAt;
 
-    /// <summary>Creates a breaker in the closed state.</summary>
-    /// <param name="failureThreshold">Consecutive failures that open the breaker. At least 1.</param>
-    /// <param name="cooldown">Time the breaker stays open, or null for the default.</param>
+    /// <summary>Creates a breaker from <see cref="CircuitBreakerOptions"/>: several half-open trials and several passing trials to close.</summary>
+    /// <param name="options">The breaker settings.</param>
     /// <param name="timeProvider">The clock for the cooldown, or null for the system clock.</param>
     /// <exception cref="ArgumentOutOfRangeException">A threshold below 1, or a negative cooldown.</exception>
-    /// <summary>Creates a breaker from <see cref="CircuitBreakerOptions"/>: several half-open trials and several passing trials to close.</summary>
     public CircuitBreaker(CircuitBreakerOptions options, TimeProvider? timeProvider = null)
         : this(
             (options ?? throw new ArgumentNullException(nameof(options))).FailureThreshold,
@@ -73,6 +71,11 @@ public sealed class CircuitBreaker
     {
     }
 
+    /// <summary>Creates a breaker in the closed state.</summary>
+    /// <param name="failureThreshold">Consecutive failures that open the breaker. At least 1.</param>
+    /// <param name="cooldown">Time the breaker stays open, or null for the default.</param>
+    /// <param name="timeProvider">The clock for the cooldown, or null for the system clock.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A threshold below 1, or a negative cooldown.</exception>
     public CircuitBreaker(int failureThreshold = DefaultFailureThreshold, TimeSpan? cooldown = null, TimeProvider? timeProvider = null)
         : this(failureThreshold, cooldown, timeProvider, 1, 1, null)
     {
@@ -107,12 +110,6 @@ public sealed class CircuitBreaker
         }
     }
 
-    /// <summary>
-    /// Asks to make a call. Closed admits every caller. Half-open admits one trial and refuses the rest until
-    /// that trial is recorded. Open refuses.
-    /// </summary>
-    /// <param name="ticket">The admission record when the call is admitted; otherwise default.</param>
-    /// <returns>True when the call may proceed.</returns>
     /// <summary>Whether <see cref="TryEnter"/> would admit a call now. Takes no trial.</summary>
     public bool WouldAllow()
     {
@@ -142,6 +139,12 @@ public sealed class CircuitBreaker
         }
     }
 
+    /// <summary>
+    /// Asks to make a call. Closed admits every caller. Half-open admits one trial and refuses the rest until
+    /// that trial is recorded. Open refuses.
+    /// </summary>
+    /// <param name="ticket">The admission record when the call is admitted; otherwise default.</param>
+    /// <returns>True when the call may proceed.</returns>
     public bool TryEnter(out BreakerTicket ticket)
     {
         lock (_gate)

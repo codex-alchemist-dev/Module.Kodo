@@ -1,3 +1,4 @@
+using Cdax.Core;
 namespace Cdax.Kodo.Incidents;
 
 /// <summary>
@@ -35,7 +36,7 @@ public interface IIncidentStore
 /// <param name="Kind">The entry kind, from <see cref="IncidentJournalKinds"/>.</param>
 /// <param name="Actor">Who made the change.</param>
 /// <param name="Detail">A short code describing the change.</param>
-public sealed record IncidentJournalEntry(string IncidentId, long Sequence, DateTimeOffset At, string Kind, string Actor, string Detail);
+public sealed record IncidentJournalEntry(string IncidentId, long Sequence, DateTimeOffset At, string Kind, Principal Actor, string Detail);
 
 /// <summary>The incident journal kinds.</summary>
 public static class IncidentJournalKinds
@@ -78,8 +79,8 @@ public interface IIncidentJournal
 }
 
 /// <summary>
-/// Applies and lifts the freeze outside Kodo: holds automatic updates (doc 49), refuses config changes outside the allowlist, pauses agent
-/// high-impact actions through doc 15's kill switch scope <see cref="IncidentFreeze.KillSwitchScope"/>, blocks module installs and chaos mode.
+/// Applies and lifts the freeze outside Kodo: holds automatic updates (doc 49), refuses config changes outside the allowlist, pauses automated
+/// high-impact actions through the kill switch scope <see cref="IncidentFreeze.KillSwitchScope"/>, blocks module installs and chaos mode.
 /// Both calls are idempotent. The implementation throws <see cref="IOException"/> when it cannot do it.
 /// </summary>
 public interface IIncidentFreezeSink

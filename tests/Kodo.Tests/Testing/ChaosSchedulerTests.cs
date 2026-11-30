@@ -1,5 +1,7 @@
 using Cdax.Kodo.Testing;
 using Microsoft.Extensions.Time.Testing;
+using ChaosActionCatalogue = Cdax.Kodo.Chaos.ChaosActionCatalogue;
+using ChaosActionId = Cdax.Kodo.Chaos.ChaosActionId;
 
 namespace Cdax.Kodo.Tests.Testing;
 
@@ -58,7 +60,7 @@ public sealed class ChaosSchedulerTests
 {
     private static readonly CancellationToken _ct = TestContext.Current.CancellationToken;
 
-    private static readonly IReadOnlySet<ChaosFaultKind> _two = new HashSet<ChaosFaultKind> { ChaosFaultKind.KillModule, ChaosFaultKind.SkewClock };
+    private static readonly IReadOnlySet<ChaosActionId> _two = new HashSet<ChaosActionId> { ChaosActionId.KillModule, ChaosActionId.SkewClock };
 
     private static ChaosOptions Options(int seed = 7) => new() { Enabled = true, AllowedKinds = _two, Seed = seed };
 
@@ -99,7 +101,7 @@ public sealed class ChaosSchedulerTests
         Assert.Equal(ChaosDecisionKind.GateClosed, Make(Options(), gate: new FakeGate(authorized: false)).Next().Kind);
         Assert.Equal(ChaosDecisionKind.IncidentOpen, Make(Options(), gate: new FakeGate(incident: true)).Next().Kind);
         Assert.Equal(ChaosDecisionKind.NotSandbox, Make(Options(), sandbox: new FakeSandbox { IsSandbox = false }).Next().Kind);
-        Assert.Equal(ChaosDecisionKind.NoAllowedKinds, Make(Options() with { AllowedKinds = new HashSet<ChaosFaultKind>() }).Next().Kind);
+        Assert.Equal(ChaosDecisionKind.NoAllowedKinds, Make(Options() with { AllowedKinds = new HashSet<ChaosActionId>() }).Next().Kind);
     }
 
     [Fact]
@@ -156,12 +158,12 @@ public sealed class ChaosSchedulerTests
     [Fact]
     public void ASeedGivesTheSameSequenceAndAnotherSeedDoesNot()
     {
-        static List<(ChaosFaultKind, int, DateTimeOffset)> Draw(int seed)
+        static List<(ChaosActionId, int, DateTimeOffset)> Draw(int seed)
         {
             FakeTimeProvider time = Clock();
-            ChaosOptions options = Options(seed) with { AllowedKinds = Enum.GetValues<ChaosFaultKind>().ToHashSet() };
+            ChaosOptions options = Options(seed) with { AllowedKinds = new ChaosActionCatalogue().Actions.ToHashSet() };
             // Fresh scheduler per draw: Start marks it busy, and this test only reads decisions.
-            List<(ChaosFaultKind, int, DateTimeOffset)> draws = [];
+            List<(ChaosActionId, int, DateTimeOffset)> draws = [];
             ChaosScheduler scheduler = Make(options, time: time);
             scheduler.Next();
             for (int i = 0; i < 12; i++)

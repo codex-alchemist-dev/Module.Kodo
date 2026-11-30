@@ -55,7 +55,7 @@ public sealed class IncidentFreezeTests
         Assert.False(IncidentFreeze.Check(incident, FrozenAction.ConfigChange, "other.key", options).Allowed);
         Assert.False(IncidentFreeze.Check(incident, FrozenAction.ConfigChange, null, options).Allowed);
         Assert.False(IncidentFreeze.Check(incident, FrozenAction.AutomaticUpdate, null, options).Allowed);
-        Assert.False(IncidentFreeze.Check(incident, FrozenAction.AgentHighImpact, null, options).Allowed);
+        Assert.False(IncidentFreeze.Check(incident, FrozenAction.AutomatedHighImpact, null, options).Allowed);
         Assert.False(IncidentFreeze.Check(incident, FrozenAction.ModuleInstall, null, options).Allowed);
         Assert.False(IncidentFreeze.Check(incident, FrozenAction.ChaosEnable, null, options).Allowed);
         Assert.Equal("automatic_runbook_frozen", IncidentFreeze.Check(incident, FrozenAction.AutomaticRunbook, "fix.disk_space", options).Code);

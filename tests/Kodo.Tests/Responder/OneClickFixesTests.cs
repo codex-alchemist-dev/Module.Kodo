@@ -1,3 +1,4 @@
+using Cdax.Core;
 using Cdax.Kodo.Responder;
 
 namespace Cdax.Kodo.Tests.Responder;
@@ -61,7 +62,7 @@ public sealed class OneClickFixesTests
         OneClickFix fix = OneClickFixes.For("host.ready").Single();
         Harness h = new(fix.Definition);
         RunbookStartRequest request = new(
-            "fix-run", fix.Id, 1, null, "owner", new HashSet<string> { fix.RequiredControl },
+            "fix-run", fix.Id, 1, null, Principal.User("owner"), new HashSet<string> { fix.RequiredControl },
             new Dictionary<string, string>(), false, Cdax.Kodo.Evaluator.KodoState.Failing);
 
         RunbookRunState waiting = (await h.Executor().StartAsync(request, CancellationToken.None)).State!;
