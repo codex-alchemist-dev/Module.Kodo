@@ -50,4 +50,7 @@ public static class SentinelCauses
 
     /// <summary>A promoted slot was active at start but never finished probation, so it was not trusted.</summary>
     public const string ProbationInterrupted = "probation_interrupted";
+
+    /// <summary>An operator asked for the previous slot (doc 46 section 14.5, rollback).</summary>
+    public const string OperatorRollback = "operator_rollback";
 }
