@@ -45,7 +45,9 @@ public sealed class SloDefinitionTests
     {
         Assert.Equal(995_000, SloDefaults.ServerAvailability().TargetPpm);
         Assert.Equal(TimeSpan.FromDays(30), SloDefaults.ServerAvailability().Window);
-        Assert.Equal(TimeSpan.FromMilliseconds(250), SloDefaults.GroupChatAppendLatency().LatencyThreshold);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), SloDefaults.AppendLatency().LatencyThreshold);
+        Assert.Equal("server_availability", SloDefaults.ServerAvailability().Id);
+        Assert.Equal("append_latency", SloDefaults.AppendLatency().Id);
         Assert.Equal(990_000, SloDefaults.StreamFreshness().TargetPpm);
         Assert.Equal("model_lane_provider_a", SloDefaults.ModelLaneAvailability("provider_a").Id);
         Assert.Throws<ArgumentException>(() => SloDefaults.ModelLaneAvailability("Bad Provider"));

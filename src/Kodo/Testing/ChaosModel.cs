@@ -160,7 +160,7 @@ public sealed record ChaosExperimentResult(
     bool? RunbookSucceeded);
 
 /// <summary>
-/// Runs one experiment against the sandbox copy of the company. Doc 17 sandboxes do not exist yet, so the core only sees this
+/// Runs one experiment against the sandbox copy of the system under test. Doc 17 sandboxes do not exist yet, so the core only sees this
 /// interface. An implementation must stop promptly once <c>cancellationToken</c> is cancelled.
 /// </summary>
 public interface IChaosSandbox

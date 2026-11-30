@@ -8,7 +8,7 @@ public enum SelfCheckKind
     /// <summary>Daily scan of <c>kodo-data</c> and <c>kodo-evidence</c> against recorded hashes. A mismatch is an integrity finding.</summary>
     ChecksumSweep,
 
-    /// <summary>Weekly restore of the latest backup into a scratch database, then schema, sampled group chat and Vault index checks.</summary>
+    /// <summary>Weekly restore of the latest backup into a scratch database, then schema, sampled record integrity and search index checks.</summary>
     RestoreBackup,
 
     /// <summary>Monthly decryption of a recovery bundle in the sandbox with a test-only key path.</summary>

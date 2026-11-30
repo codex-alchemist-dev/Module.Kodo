@@ -105,13 +105,13 @@ public sealed record SloDefinition
 /// <summary>The defaults of doc 46 section 12.3 that fit the two indicator kinds. Settings may only tighten the targets (never below their floors).</summary>
 public static class SloDefaults
 {
-    /// <summary>Company server availability, readiness true: 99.5 percent.</summary>
+    /// <summary>Server availability, readiness true: 99.5 percent.</summary>
     public static SloDefinition ServerAvailability() =>
-        new("company_server_availability", 995_000, SloDefinition.DefaultWindow, SloIndicatorKind.Availability);
+        new("server_availability", 995_000, SloDefinition.DefaultWindow, SloIndicatorKind.Availability);
 
-    /// <summary>Group chat append latency: 95 percent of appends under 250 ms (the p95 objective).</summary>
-    public static SloDefinition GroupChatAppendLatency() =>
-        new("group_chat_append_latency", 950_000, SloDefinition.DefaultWindow, SloIndicatorKind.LatencyThreshold, TimeSpan.FromMilliseconds(250));
+    /// <summary>Append latency: 95 percent of appends under 250 ms (the p95 objective).</summary>
+    public static SloDefinition AppendLatency() =>
+        new("append_latency", 950_000, SloDefinition.DefaultWindow, SloIndicatorKind.LatencyThreshold, TimeSpan.FromMilliseconds(250));
 
     /// <summary>Client stream freshness: under 5 seconds for 99 percent of time. The caller samples with <see cref="SloSamples.FromDuration"/>.</summary>
     public static SloDefinition StreamFreshness() =>

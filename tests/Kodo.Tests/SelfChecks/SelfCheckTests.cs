@@ -58,6 +58,17 @@ public sealed class SelfCheckTests
     }
 
     [Fact]
+    public void Library_cause_codes_are_generic_and_code_shaped()
+    {
+        Assert.Equal("record_integrity_failed", SelfCheckCauses.RecordIntegrityFailed);
+        Assert.Equal("search_index_failed", SelfCheckCauses.SearchIndexFailed);
+        foreach (string cause in new[] { SelfCheckCauses.RecordIntegrityFailed, SelfCheckCauses.SearchIndexFailed })
+        {
+            Assert.True(SelfCheckResult.IsValidCause(cause));
+        }
+    }
+
+    [Fact]
     public void ResultIsGreenOnlyForARealPass()
     {
         SelfCheckDefinition d = Def();
