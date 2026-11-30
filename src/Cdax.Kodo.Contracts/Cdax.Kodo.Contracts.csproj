@@ -5,6 +5,6 @@
     <RootNamespace>Cdax.Kodo</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Shared Kodo types with no runtime: wire DTOs (Contracts), the journal record and chain codec (Journal), and the anchor
-         records and Merkle proofs (Anchoring). Hosts that only read or describe Kodo reference this project, never the Kodo runtime. -->
+         records and Merkle proofs (Anchoring), and the circuit breaker (Probes), pure logic over TimeProvider so neutral Abstractions projects can use it. Hosts that only read or describe Kodo reference this project, never the Kodo runtime. -->
   </PropertyGroup>
 </Project>
