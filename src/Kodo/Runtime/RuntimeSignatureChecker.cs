@@ -32,7 +32,7 @@ public sealed class RuntimeSignatureChecker
 
     /// <summary>Creates a checker that verifies RSA PKCS#1 SHA-256 signatures.</summary>
     public RuntimeSignatureChecker(RuntimeTrustRoot trust)
-        : this(trust, [new RsaPkcs1Sha256Verifier()])
+        : this(trust, [new RsaPkcs1Sha256Verifier(), new EcdsaP256Sha256Verifier()])
     {
     }
 

@@ -22,6 +22,17 @@ public sealed class SlotApplierTests
         public string Sign(ReadOnlySpan<byte> message) => RuntimeTestSigning.Sign(key, message);
     }
 
+    private sealed class AsyncSigner(RSA key, bool fail = false) : IAsyncRuntimeSigner
+    {
+        public string KeyId => RuntimeTestSigning.KeyId;
+
+        public async ValueTask<string> SignAsync(ReadOnlyMemory<byte> message, CancellationToken cancellationToken)
+        {
+            await Task.Yield();
+            return fail ? throw new InvalidOperationException("key service refused") : RuntimeTestSigning.Sign(key, message.Span);
+        }
+    }
+
     private static SlotBuild Build(string tag) => new(
         "0.2.0",
         "build-" + tag,
@@ -146,5 +157,30 @@ public sealed class SlotApplierTests
         Assert.Null(stager.Stage(Build("b"), out string? reason));
         Assert.Equal("held", reason);
         Assert.Empty(rig.Store.Slots);
+    }
+
+    [Fact]
+    public async Task An_async_signer_stages_and_the_build_promotes()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new AsyncSigner(RuntimeTestSigning.PrimaryKey), rig.Switcher);
+
+        SlotApplyResult result = await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(PromotionOutcome.Promoted, result.Outcome);
+        Assert.Equal(SentinelHarness.SlotB, rig.Switcher.Status.ActiveSlot);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PreviousPointerFileName]);
+    }
+
+    [Fact]
+    public async Task An_async_signer_that_refuses_leaves_the_active_pointer_alone_and_the_error_surfaces()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var stager = new SlotStager(rig.Store, new Writer(rig.Store), new AsyncSigner(RuntimeTestSigning.PrimaryKey, fail: true));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await stager.StageAsync(Build("b"), TestContext.Current.CancellationToken));
+
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+        Assert.Equal(SentinelHarness.SlotA, rig.Switcher.Status.ActiveSlot);
     }
 }
