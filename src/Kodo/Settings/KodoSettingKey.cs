@@ -63,7 +63,7 @@ public static class KodoSettingKey
     /// <summary>Size bound of the journal spill file, in megabytes.</summary>
     public const string JournalSpillMaxMb = "kodo.journal.spill_max_mb";
 
-    /// <summary>Target percent for company server availability.</summary>
+    /// <summary>Target percent for server availability.</summary>
     public const string SloServerAvailabilityTarget = "kodo.slo.server_availability.target";
 
     /// <summary>Minutes before an unacknowledged critical alert escalates.</summary>
@@ -109,7 +109,7 @@ public static class KodoSettingKey
         new(JournalSpillMaxMb, KodoSettingType.WholeNumber, "512", 16, 65536, 16, KodoFloorRule.AtLeast,
             "Size bound of the journal spill file in megabytes (doc 46 7.5). No floor is stated; the floor is the range minimum."),
         new(SloServerAvailabilityTarget, KodoSettingType.Number, "99.5", 0, 100, 95, KodoFloorRule.AtLeast,
-            "Target percent for company server availability (doc 46 12.3). Floor 95 percent."),
+            "Target percent for server availability (doc 46 12.3). Floor 95 percent."),
         new(AlertEscalationCriticalMinutes, KodoSettingType.WholeNumber, "15", 1, 1440, 15, KodoFloorRule.AtMost,
             "Minutes before an unacknowledged critical alert escalates (doc 46 section 20). Floor 15."),
     ];

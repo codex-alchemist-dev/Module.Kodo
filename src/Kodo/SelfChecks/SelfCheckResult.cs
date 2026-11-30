@@ -50,11 +50,11 @@ public static class SelfCheckCauses
     /// <summary>The schema version does not match.</summary>
     public const string SchemaVersionMismatch = "schema_version_mismatch";
 
-    /// <summary>The group chat integrity check failed.</summary>
-    public const string GroupChatIntegrityFailed = "group_chat_integrity_failed";
+    /// <summary>The record integrity check failed.</summary>
+    public const string RecordIntegrityFailed = "record_integrity_failed";
 
-    /// <summary>The vault index check failed.</summary>
-    public const string VaultIndexFailed = "vault_index_failed";
+    /// <summary>The search index check failed.</summary>
+    public const string SearchIndexFailed = "search_index_failed";
 
     /// <summary>A bundle could not be used.</summary>
     public const string BundleUnusable = "bundle_unusable";
