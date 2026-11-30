@@ -171,7 +171,10 @@ public static class AlertPayloads
 /// <summary>
 /// Routes alerts (doc 46 sections 13.4 and 16.1) into deliveries. It deduplicates by fingerprint, groups a category's burst, applies the
 /// quiet window and a per-channel rate limit and breaker, and escalates unacknowledged critical alerts along the owning role's chain.
-/// It does no I/O and reads no clock except the <see cref="TimeProvider"/>. It is not thread-safe: one caller at a time.
+/// It does no I/O and reads no clock except the <see cref="TimeProvider"/>. It is thread-safe: every public member takes one internal lock, so
+/// one router can serve the monitor, the timers and the incident notifier together and its dedupe, group, rate-limit and breaker state is shared
+/// (section 16.9). Each call is atomic and short; the router does no I/O and never calls out while holding the lock, so it cannot deadlock a caller.
+/// Calls are not ordered across threads beyond that atomicity.
 /// </summary>
 public sealed class AlertRouter
 {
@@ -189,6 +192,7 @@ public sealed class AlertRouter
     private readonly Dictionary<string, Pending> _pending = new(StringComparer.Ordinal);
     private readonly Dictionary<AlertChannelKind, CircuitBreaker> _breakers = [];
     private readonly Dictionary<(AlertChannelKind, bool), Queue<DateTimeOffset>> _rates = [];
+    private readonly Lock _gate = new();
     private long _sequence;
 
     /// <summary>Creates a router. The options are validated.</summary>
@@ -205,7 +209,16 @@ public sealed class AlertRouter
     }
 
     /// <summary>Critical alerts still waiting for an acknowledgement.</summary>
-    public int PendingAcknowledgements => _pending.Count;
+    public int PendingAcknowledgements
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _pending.Count;
+            }
+        }
+    }
 
     /// <summary>Routes one alert.</summary>
     /// <param name="alert">The alert to route.</param>
@@ -214,7 +227,14 @@ public sealed class AlertRouter
     public AlertRouteResult Route(KodoAlert alert)
     {
         ArgumentNullException.ThrowIfNull(alert);
+        lock (_gate)
+        {
+            return RouteLocked(alert);
+        }
+    }
 
+    private AlertRouteResult RouteLocked(KodoAlert alert)
+    {
         string? problem = alert.Problem();
         if (problem is not null)
         {
@@ -265,6 +285,14 @@ public sealed class AlertRouter
     /// <returns>One result per summary alert emitted.</returns>
     public IReadOnlyList<AlertRouteResult> FlushGroups()
     {
+        lock (_gate)
+        {
+            return FlushGroupsLocked();
+        }
+    }
+
+    private List<AlertRouteResult> FlushGroupsLocked()
+    {
         DateTimeOffset now = _time.GetUtcNow();
         CollectExpiredGroups(now);
 
@@ -281,7 +309,13 @@ public sealed class AlertRouter
     /// <summary>An owner or role acknowledged the alert. Returns false when no such alert was waiting.</summary>
     /// <param name="fingerprint">The fingerprint of the alert being acknowledged.</param>
     /// <returns>True when a pending alert with that fingerprint was removed.</returns>
-    public bool Acknowledge(string fingerprint) => _pending.Remove(fingerprint);
+    public bool Acknowledge(string fingerprint)
+    {
+        lock (_gate)
+        {
+            return _pending.Remove(fingerprint);
+        }
+    }
 
     /// <summary>
     /// Moves every critical alert that has waited past the escalation window to the next role in its chain (section 16.1). The caller
@@ -289,6 +323,14 @@ public sealed class AlertRouter
     /// </summary>
     /// <returns>One escalation per alert moved to the next role.</returns>
     public IReadOnlyList<AlertEscalation> Escalate()
+    {
+        lock (_gate)
+        {
+            return EscalateLocked();
+        }
+    }
+
+    private List<AlertEscalation> EscalateLocked()
     {
         DateTimeOffset now = _time.GetUtcNow();
         List<AlertEscalation> escalations = [];
@@ -320,9 +362,12 @@ public sealed class AlertRouter
     public void RecordResult(AlertDelivery delivery, bool failed)
     {
         ArgumentNullException.ThrowIfNull(delivery);
-        if (_breakers.TryGetValue(delivery.Channel, out CircuitBreaker? breaker))
+        lock (_gate)
         {
-            breaker.Record(delivery.Ticket, failed);
+            if (_breakers.TryGetValue(delivery.Channel, out CircuitBreaker? breaker))
+            {
+                breaker.Record(delivery.Ticket, failed);
+            }
         }
     }
 
@@ -332,17 +377,25 @@ public sealed class AlertRouter
     public void ReleaseResult(AlertDelivery delivery)
     {
         ArgumentNullException.ThrowIfNull(delivery);
-        if (_breakers.TryGetValue(delivery.Channel, out CircuitBreaker? breaker))
+        lock (_gate)
         {
-            breaker.ReleaseTrial(delivery.Ticket);
+            if (_breakers.TryGetValue(delivery.Channel, out CircuitBreaker? breaker))
+            {
+                breaker.ReleaseTrial(delivery.Ticket);
+            }
         }
     }
 
     /// <summary>The breaker state of a channel. A channel never used reads as closed.</summary>
     /// <param name="channel">The channel.</param>
     /// <returns>The channel's breaker state.</returns>
-    public BreakerState BreakerStateOf(AlertChannelKind channel) =>
-        _breakers.TryGetValue(channel, out CircuitBreaker? breaker) ? breaker.State : BreakerState.Closed;
+    public BreakerState BreakerStateOf(AlertChannelKind channel)
+    {
+        lock (_gate)
+        {
+            return _breakers.TryGetValue(channel, out CircuitBreaker? breaker) ? breaker.State : BreakerState.Closed;
+        }
+    }
 
     private AlertRouteResult Resolve(KodoAlert alert, DateTimeOffset now)
     {
