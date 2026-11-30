@@ -122,4 +122,29 @@ public sealed class SlotApplierTests
         Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
         Assert.Equal(SentinelHarness.SlotA, rig.Switcher.Status.ActiveSlot);
     }
+
+    [Fact]
+    public async Task Stager_writes_the_inactive_slot_and_returns_a_pointer_without_moving_the_active_one()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var stager = new SlotStager(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey));
+
+        StagedSlot? staged = stager.Stage(Build("b"), out string? reason);
+
+        Assert.NotNull(staged);
+        Assert.Null(reason);
+        Assert.Equal(SentinelHarness.SlotB, staged!.TargetSlot);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+        Assert.Equal(PromotionOutcome.Promoted, await rig.Switcher.PromoteAsync(staged.CandidatePointer, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Stager_refuses_when_the_guard_holds_and_writes_nothing()
+    {
+        SentinelHarness.Rig rig = SentinelHarness.NewRig();
+        var stager = new SlotStager(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey), new Guard("held"));
+        Assert.Null(stager.Stage(Build("b"), out string? reason));
+        Assert.Equal("held", reason);
+        Assert.Empty(rig.Store.Slots);
+    }
 }
