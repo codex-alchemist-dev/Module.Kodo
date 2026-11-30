@@ -1,0 +1,92 @@
+using System.Security.Cryptography;
+using Cdax.Kodo.Runtime;
+using Cdax.Kodo.Sentinel;
+using Cdax.Kodo.Tests.Runtime;
+
+namespace Cdax.Kodo.Tests.Sentinel;
+
+public sealed class SlotApplierTests
+{
+    private sealed class Writer(FakeSentinelFileStore store) : ISlotWriter
+    {
+        public void ClearSlot(string slotId) => store.Slots[slotId] = new Dictionary<string, ReadOnlyMemory<byte>>(StringComparer.Ordinal);
+
+        public void WriteSlotFile(string slotId, string relativePath, ReadOnlyMemory<byte> bytes) =>
+            ((Dictionary<string, ReadOnlyMemory<byte>>)store.Slots[slotId])[relativePath] = bytes;
+    }
+
+    private sealed class Signer(RSA key) : IRuntimeSigner
+    {
+        public string KeyId => RuntimeTestSigning.KeyId;
+
+        public string Sign(ReadOnlySpan<byte> message) => RuntimeTestSigning.Sign(key, message);
+    }
+
+    private static SlotBuild Build(string tag) => new(
+        "0.2.0",
+        "build-" + tag,
+        new Dictionary<string, ReadOnlyMemory<byte>>(StringComparer.Ordinal) { ["kodo.dll"] = RuntimeTestSigning.Bytes("binary-" + tag), ["modules.json"] = RuntimeTestSigning.Bytes("{}") });
+
+    private static async Task<(SentinelHarness.Rig Rig, byte[] PointerA)> ActiveA()
+    {
+        SentinelHarness.Rig rig = SentinelHarness.NewRig();
+        byte[] pointerA = SentinelHarness.InstallSlot(rig.Store, SentinelHarness.SlotA, "a");
+        rig.Store.Root[RuntimeLayout.PointerFileName] = pointerA;
+        await rig.Switcher.StartAsync(TestContext.Current.CancellationToken);
+        return (rig, pointerA);
+    }
+
+    [Fact]
+    public async Task Build_is_staged_into_the_inactive_slot_signed_and_promoted()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey), rig.Switcher);
+
+        SlotApplyResult result = await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(PromotionOutcome.Promoted, result.Outcome);
+        Assert.Equal(SentinelHarness.SlotB, result.TargetSlot);
+        Assert.Equal(SentinelHarness.SlotB, rig.Switcher.Status.ActiveSlot);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PreviousPointerFileName]);
+        Assert.Contains(SentinelLayout.ManifestFileName, rig.Store.Slots[SentinelHarness.SlotB].Keys);
+    }
+
+    [Fact]
+    public async Task Build_signed_by_an_untrusted_key_is_rejected_and_the_active_pointer_does_not_move()
+    {
+        (SentinelHarness.Rig rig, byte[] pointerA) = await ActiveA();
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.OtherKey), rig.Switcher);
+
+        SlotApplyResult result = await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(PromotionOutcome.Rejected, result.Outcome);
+        Assert.Equal(pointerA, rig.Store.Root[RuntimeLayout.PointerFileName]);
+        Assert.Equal(SentinelHarness.SlotA, rig.Switcher.Status.ActiveSlot);
+    }
+
+    [Fact]
+    public async Task Active_slot_files_are_never_written()
+    {
+        (SentinelHarness.Rig rig, _) = await ActiveA();
+        Dictionary<string, ReadOnlyMemory<byte>> before = new(rig.Store.Slots[SentinelHarness.SlotA]);
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey), rig.Switcher);
+
+        await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(before.Keys.Order(StringComparer.Ordinal), rig.Store.Slots[SentinelHarness.SlotA].Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Missing_pointer_or_empty_build_is_rejected_without_writing()
+    {
+        SentinelHarness.Rig rig = SentinelHarness.NewRig();
+        var applier = new SlotApplier(rig.Store, new Writer(rig.Store), new Signer(RuntimeTestSigning.PrimaryKey), rig.Switcher);
+        Assert.Equal(PromotionOutcome.Rejected, (await applier.ApplyAsync(Build("b"), TestContext.Current.CancellationToken)).Outcome);
+
+        (SentinelHarness.Rig active, _) = await ActiveA();
+        var applier2 = new SlotApplier(active.Store, new Writer(active.Store), new Signer(RuntimeTestSigning.PrimaryKey), active.Switcher);
+        var empty = new SlotBuild("0.2.0", "x", new Dictionary<string, ReadOnlyMemory<byte>>());
+        Assert.Equal(PromotionOutcome.Rejected, (await applier2.ApplyAsync(empty, TestContext.Current.CancellationToken)).Outcome);
+        Assert.False(active.Store.Slots.ContainsKey(SentinelHarness.SlotB));
+    }
+}
