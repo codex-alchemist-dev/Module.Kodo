@@ -49,6 +49,8 @@ public sealed class CircuitBreaker
     private DateTimeOffset _openedAt;
     private readonly int _halfOpenMaxTrials;
     private readonly int _successesToClose;
+    private readonly FailureRatioWindow? _ratio;
+    private readonly Queue<(long Ticks, bool Failed)> _window = new();
     private int _trialsInFlight;
     private int _trialSuccesses;
     private int _generation;
@@ -66,16 +68,17 @@ public sealed class CircuitBreaker
             options.Cooldown,
             timeProvider,
             options.HalfOpenMaxTrials,
-            options.SuccessesToClose)
+            options.SuccessesToClose,
+            options.RatioWindow)
     {
     }
 
     public CircuitBreaker(int failureThreshold = DefaultFailureThreshold, TimeSpan? cooldown = null, TimeProvider? timeProvider = null)
-        : this(failureThreshold, cooldown, timeProvider, 1, 1)
+        : this(failureThreshold, cooldown, timeProvider, 1, 1, null)
     {
     }
 
-    private CircuitBreaker(int failureThreshold, TimeSpan? cooldown, TimeProvider? timeProvider, int halfOpenMaxTrials, int successesToClose)
+    private CircuitBreaker(int failureThreshold, TimeSpan? cooldown, TimeProvider? timeProvider, int halfOpenMaxTrials, int successesToClose, FailureRatioWindow? ratio)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(failureThreshold, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(halfOpenMaxTrials, 1);
@@ -84,6 +87,7 @@ public sealed class CircuitBreaker
         _failureThreshold = failureThreshold;
         _halfOpenMaxTrials = halfOpenMaxTrials;
         _successesToClose = successesToClose;
+        _ratio = ratio?.Validated();
         _cooldown = cooldown ?? DefaultCooldown;
         ArgumentOutOfRangeException.ThrowIfLessThan(_cooldown, TimeSpan.Zero);
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -192,6 +196,12 @@ public sealed class CircuitBreaker
                 return;
             }
 
+            if (_ratio is { } ratio)
+            {
+                RecordSampleLocked(ratio, failed);
+                return;
+            }
+
             if (!failed)
             {
                 _consecutiveFailures = 0;
@@ -235,11 +245,36 @@ public sealed class CircuitBreaker
         }
     }
 
+    // Ratio mode: failures are judged over a sliding time window instead of a consecutive run. The breaker opens once the window
+    // holds at least the minimum throughput and the failed share reaches the ratio.
+    private void RecordSampleLocked(FailureRatioWindow ratio, bool failed)
+    {
+        var now = _timeProvider.GetTimestamp();
+        _window.Enqueue((now, failed));
+        var cutoff = now - (long)(ratio.SamplingDuration.TotalSeconds * _timeProvider.TimestampFrequency);
+        while (_window.Count > 0 && _window.Peek().Ticks < cutoff)
+        {
+            _window.Dequeue();
+        }
+
+        if (_window.Count < ratio.MinimumThroughput)
+        {
+            return;
+        }
+
+        var failures = _window.Count(w => w.Failed);
+        if ((double)failures / _window.Count >= ratio.FailureRatio)
+        {
+            OpenLocked();
+        }
+    }
+
     private void OpenLocked()
     {
         _state = BreakerState.Open;
         _openedAt = _timeProvider.GetUtcNow();
         _lastChangedAt = _openedAt;
+        _window.Clear();
         _trialsInFlight = 0;
         _trialSuccesses = 0;
         _generation++;
@@ -249,6 +284,7 @@ public sealed class CircuitBreaker
     {
         _state = BreakerState.Closed;
         _lastChangedAt = _timeProvider.GetUtcNow();
+        _window.Clear();
         _consecutiveFailures = 0;
         _trialsInFlight = 0;
         _trialSuccesses = 0;
@@ -273,4 +309,30 @@ public sealed record CircuitBreakerOptions
 
     /// <summary>How many passing trials close a half-open breaker.</summary>
     public int SuccessesToClose { get; init; } = 1;
+
+    /// <summary>
+    /// When set, the breaker opens on a failure ratio over a sliding window instead of <see cref="FailureThreshold"/>
+    /// consecutive failures (doc 46 section 7.4). A success then no longer resets a run.
+    /// </summary>
+    public FailureRatioWindow? RatioWindow { get; init; }
+}
+
+/// <summary>The failure-ratio rule: open when, within <see cref="SamplingDuration"/>, at least <see cref="MinimumThroughput"/> calls ran and the failed share reached <see cref="FailureRatio"/>.</summary>
+/// <param name="FailureRatio">The failed share that opens the breaker, above 0 and at most 1.</param>
+/// <param name="MinimumThroughput">The fewest calls in the window before the ratio counts, at least 1.</param>
+/// <param name="SamplingDuration">The length of the sliding window, above zero.</param>
+public sealed record FailureRatioWindow(double FailureRatio, int MinimumThroughput, TimeSpan SamplingDuration)
+{
+    /// <summary>Checks the three values.</summary>
+    public FailureRatioWindow Validated()
+    {
+        if (!(FailureRatio > 0 && FailureRatio <= 1))
+        {
+            throw new ArgumentOutOfRangeException(nameof(FailureRatio), "The failure ratio must be above 0 and at most 1.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfLessThan(MinimumThroughput, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(SamplingDuration, TimeSpan.Zero);
+        return this;
+    }
 }

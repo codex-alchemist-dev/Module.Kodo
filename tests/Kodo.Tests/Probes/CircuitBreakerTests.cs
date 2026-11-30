@@ -252,4 +252,87 @@ public sealed class CircuitBreakerTests
         Assert.Equal(0, snapshot.ConsecutiveFailures);
         Assert.Equal(time.GetUtcNow(), snapshot.LastChangedAt);
     }
+
+    private static CircuitBreaker RatioBreaker(FakeTimeProvider time) => new(
+        new CircuitBreakerOptions
+        {
+            Cooldown = TimeSpan.FromSeconds(10),
+            RatioWindow = new FailureRatioWindow(FailureRatio: 0.5, MinimumThroughput: 4, SamplingDuration: TimeSpan.FromSeconds(30)),
+        },
+        time);
+
+    private static void Run(CircuitBreaker breaker, bool failed)
+    {
+        Assert.True(breaker.TryEnter(out BreakerTicket ticket));
+        breaker.Record(ticket, failed);
+    }
+
+    [Fact]
+    public void RatioModeNeedsTheMinimumThroughputBeforeOpening()
+    {
+        var breaker = RatioBreaker(new FakeTimeProvider());
+
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+
+        Run(breaker, failed: false);
+        Assert.Equal(BreakerState.Open, breaker.State);
+    }
+
+    [Fact]
+    public void RatioModeStaysClosedBelowTheRatio()
+    {
+        var breaker = RatioBreaker(new FakeTimeProvider());
+
+        Run(breaker, failed: false);
+        Run(breaker, failed: false);
+        Run(breaker, failed: false);
+        Run(breaker, failed: true);
+
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void RatioModeForgetsSamplesOlderThanTheWindow()
+    {
+        var time = new FakeTimeProvider();
+        var breaker = RatioBreaker(time);
+
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        Run(breaker, failed: true);
+        time.Advance(TimeSpan.FromSeconds(31));
+        Run(breaker, failed: false);
+
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void RatioModeHalfOpenTrialDecidesThenTheWindowStartsEmpty()
+    {
+        var time = new FakeTimeProvider();
+        var breaker = RatioBreaker(time);
+        for (var i = 0; i < 4; i++)
+        {
+            Run(breaker, failed: true);
+        }
+
+        Assert.Equal(BreakerState.Open, breaker.State);
+        time.Advance(TimeSpan.FromSeconds(10));
+        Run(breaker, failed: false);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+
+        Run(breaker, failed: true);
+        Assert.Equal(BreakerState.Closed, breaker.State);
+    }
+
+    [Fact]
+    public void RejectsAnInvalidRatioWindow()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0, 1, TimeSpan.FromSeconds(1)) }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0.5, 0, TimeSpan.FromSeconds(1)) }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CircuitBreaker(new CircuitBreakerOptions { RatioWindow = new FailureRatioWindow(0.5, 1, TimeSpan.Zero) }));
+    }
 }
