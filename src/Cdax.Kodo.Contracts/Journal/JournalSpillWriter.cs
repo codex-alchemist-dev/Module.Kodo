@@ -14,18 +14,21 @@ namespace Cdax.Kodo.Journal;
 /// </remarks>
 public sealed class JournalSpillWriter : IDisposable
 {
+    private readonly object _gate = new();
     private readonly string _path;
     private readonly long? _maxBytes;
-    private FileStream _file;
+    private readonly Func<FileStream, Stream> _decorate;
+    private Stream _file;
     private byte[] _head;
     private long _nextSequence;
     private long _length;
     private int _recordCount;
     private JournalGap? _gap;
 
-    private JournalSpillWriter(string path, long? maxBytes, FileStream file, byte[] head, long nextSequence, long length, int recordCount)
+    private JournalSpillWriter(string path, long? maxBytes, Func<FileStream, Stream> decorate, Stream file, byte[] head, long nextSequence, long length, int recordCount)
     {
         _path = path;
+        _decorate = decorate;
         _maxBytes = maxBytes;
         _file = file;
         _head = head;
@@ -35,13 +38,13 @@ public sealed class JournalSpillWriter : IDisposable
     }
 
     /// <summary>Sequence number the next appended record will get.</summary>
-    public long NextSequence => _nextSequence;
+    public long NextSequence => Locked(() => _nextSequence);
 
     /// <summary>Bytes in the file.</summary>
-    public long Length => _length;
+    public long Length => Locked(() => _length);
 
     /// <summary>Records in the file, not counting any that were dropped or sealed away.</summary>
-    public int RecordCount => _recordCount;
+    public int RecordCount => Locked(() => _recordCount);
 
     /// <summary>Opens or creates the spill file at <paramref name="path"/> for appending, with no size bound.</summary>
     /// <exception cref="InvalidDataException">The existing chain is malformed or does not verify.</exception>
@@ -52,7 +55,10 @@ public sealed class JournalSpillWriter : IDisposable
     /// null for none. A file already over the bound is cut down by the first append.
     /// </summary>
     /// <exception cref="InvalidDataException">The existing chain is malformed or does not verify.</exception>
-    public static JournalSpillWriter Open(string path, long? maxBytes)
+    public static JournalSpillWriter Open(string path, long? maxBytes) => Open(path, maxBytes, static file => file);
+
+    // The decorate hook lets the fault harness put a failing stream (disk full) over the real file.
+    internal static JournalSpillWriter Open(string path, long? maxBytes, Func<FileStream, Stream> decorate)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         if (maxBytes is <= 0)
@@ -67,38 +73,57 @@ public sealed class JournalSpillWriter : IDisposable
             throw new InvalidDataException($"Spill chain is broken at record {broken}; refusing to append.");
         }
 
-        FileStream file = OpenFile(path, existing.ValidLength);
+        Stream file = OpenFile(path, existing.ValidLength, decorate);
         byte[] head = existing.Records.Count > 0 ? existing.Records[^1].Hash : existing.Anchor?.PreviousHash ?? JournalChain.GenesisHash();
         long next = existing.Records.Count > 0 ? existing.Records[^1].Sequence + 1 : existing.Anchor?.NextSequence ?? 0;
-        return new JournalSpillWriter(path, maxBytes, file, head, next, existing.ValidLength, existing.Records.Count);
+        return new JournalSpillWriter(path, maxBytes, decorate, file, head, next, existing.ValidLength, existing.Records.Count);
     }
 
-    /// <summary>Appends one record, flushes it to disk, and returns it with its hash. May compact the file when it is over the bound.</summary>
+    /// <summary>
+    /// Appends one record, flushes it to disk, and returns it with its hash. May compact the file when it is over the bound.
+    /// Safe to call from several threads. If the write fails (for example the disk is full) the file is cut back to its last
+    /// complete record and the exception is rethrown, so a later append never lands behind a half-written line.
+    /// </summary>
     public JournalRecord Append(DateTimeOffset at, string kind, byte[] payload)
     {
-        JournalRecord record = JournalChain.Create(_nextSequence, at, kind, payload, _head);
-        byte[] line = JournalSpill.FormatLine(record);
-        _file.Write(line);
-        _file.Flush(flushToDisk: true);
-
-        _head = record.Hash;
-        _nextSequence++;
-        _length += line.Length;
-        _recordCount++;
-        if (_maxBytes is long max && JournalSpillBound.IsOver(_length, max))
+        lock (_gate)
         {
-            Compact(max);
-        }
+            JournalRecord record = JournalChain.Create(_nextSequence, at, kind, payload, _head);
+            byte[] line = JournalSpill.FormatLine(record);
+            long start = _length;
+            try
+            {
+                _file.Write(line);
+                Flush(_file);
+            }
+            catch
+            {
+                Rollback(start);
+                throw;
+            }
 
-        return record;
+            _head = record.Hash;
+            _nextSequence++;
+            _length += line.Length;
+            _recordCount++;
+            if (_maxBytes is long max && JournalSpillBound.IsOver(_length, max))
+            {
+                Compact(max);
+            }
+
+            return record;
+        }
     }
 
     /// <summary>The range dropped at the size bound since the last call, or null. Reading it clears it.</summary>
     public JournalGap? TakeGap()
     {
-        JournalGap? gap = _gap;
-        _gap = null;
-        return gap;
+        lock (_gate)
+        {
+            JournalGap? gap = _gap;
+            _gap = null;
+            return gap;
+        }
     }
 
     /// <summary>
@@ -109,40 +134,71 @@ public sealed class JournalSpillWriter : IDisposable
     public bool Seal(string sealedPath)
     {
         ArgumentException.ThrowIfNullOrEmpty(sealedPath);
-        if (_recordCount == 0)
+        lock (_gate)
         {
-            return false;
-        }
+            if (_recordCount == 0)
+            {
+                return false;
+            }
 
-        _file.Dispose();
-        try
-        {
-            File.Move(_path, sealedPath);
-        }
-        catch
-        {
-            _file = OpenFile(_path, _length);
-            throw;
-        }
+            _file.Dispose();
+            try
+            {
+                File.Move(_path, sealedPath);
+            }
+            catch
+            {
+                _file = OpenFile(_path, _length, _decorate);
+                throw;
+            }
 
-        JournalAnchor anchor = new(_nextSequence, _head, DroppedRecords: 0);
-        byte[] line = anchor.FormatLine();
-        _file = new FileStream(_path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
-        _file.Write(line);
-        _file.Flush(flushToDisk: true);
-        _length = line.Length;
-        _recordCount = 0;
-        return true;
+            JournalAnchor anchor = new(_nextSequence, _head, DroppedRecords: 0);
+            byte[] line = anchor.FormatLine();
+            _file = _decorate(new FileStream(_path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None));
+            _file.Write(line);
+            Flush(_file);
+            _length = line.Length;
+            _recordCount = 0;
+            return true;
+        }
     }
 
     /// <summary>Closes the spill file.</summary>
-    public void Dispose() => _file.Dispose();
-
-    private static FileStream OpenFile(string path, long validLength)
+    public void Dispose()
     {
-        FileStream file = new(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        lock (_gate)
+        {
+            _file.Dispose();
+        }
+    }
+
+    private static void Flush(Stream file)
+    {
+        if (file is FileStream fileStream)
+        {
+            fileStream.Flush(flushToDisk: true);
+        }
+        else
+        {
+            file.Flush();
+        }
+    }
+
+    private T Locked<T>(Func<T> read)
+    {
+        lock (_gate)
+        {
+            return read();
+        }
+    }
+
+    private static Stream OpenFile(string path, long validLength, Func<FileStream, Stream> decorate)
+    {
+        FileStream raw = new(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        Stream file = raw;
         try
         {
+            file = decorate(raw);
             file.SetLength(validLength);
             file.Seek(0, SeekOrigin.End);
             return file;
@@ -150,7 +206,22 @@ public sealed class JournalSpillWriter : IDisposable
         catch
         {
             file.Dispose();
+            raw.Dispose();
             throw;
+        }
+    }
+
+    // Cuts the file back to the last complete record after a failed write.
+    private void Rollback(long start)
+    {
+        try
+        {
+            _file.SetLength(start);
+            _file.Seek(start, SeekOrigin.Begin);
+        }
+        catch (Exception error) when (error is IOException or NotSupportedException or ObjectDisposedException)
+        {
+            // The tail cannot be cut now. The next Open cuts it (it is a torn line without its LF).
         }
     }
 
@@ -174,7 +245,7 @@ public sealed class JournalSpillWriter : IDisposable
         {
             FileInfo info = new(_path);
             _length = info.Length;
-            _file = OpenFile(_path, _length);
+            _file = OpenFile(_path, _length, _decorate);
         }
     }
 

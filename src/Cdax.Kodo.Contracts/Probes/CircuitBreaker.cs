@@ -46,7 +46,9 @@ public sealed class CircuitBreaker
 
     private BreakerState _state = BreakerState.Closed;
     private int _consecutiveFailures;
-    private DateTimeOffset _openedAt;
+    // Cooldown runs on the monotonic timestamp so a wall-clock step (NTP, VM resume) cannot move it; the wall time is for display only.
+    private long _openedAt;
+    private DateTimeOffset _openedAtWall;
     private readonly int _halfOpenMaxTrials;
     private readonly int _successesToClose;
     private readonly FailureRatioWindow? _ratio;
@@ -238,10 +240,10 @@ public sealed class CircuitBreaker
     // Open becomes half-open once the cooldown has passed. This is the only time-driven change.
     private void RefreshLocked()
     {
-        if (_state == BreakerState.Open && _timeProvider.GetUtcNow() - _openedAt >= _cooldown)
+        if (_state == BreakerState.Open && _timeProvider.GetElapsedTime(_openedAt) >= _cooldown)
         {
             _state = BreakerState.HalfOpen;
-            _lastChangedAt = _openedAt + _cooldown;
+            _lastChangedAt = _openedAtWall + _cooldown;
             _trialsInFlight = 0;
             _trialSuccesses = 0;
             _generation++;
@@ -275,8 +277,9 @@ public sealed class CircuitBreaker
     private void OpenLocked()
     {
         _state = BreakerState.Open;
-        _openedAt = _timeProvider.GetUtcNow();
-        _lastChangedAt = _openedAt;
+        _openedAt = _timeProvider.GetTimestamp();
+        _openedAtWall = _timeProvider.GetUtcNow();
+        _lastChangedAt = _openedAtWall;
         _window.Clear();
         _trialsInFlight = 0;
         _trialSuccesses = 0;
